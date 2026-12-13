@@ -219,15 +219,16 @@ const slides = await Promise.all(
             activeIndex = current()
             reposition()
           }
+          if (Math.abs(position - Math.round(position)) < 0.01)
+            photos.classList.remove('free')
         }
         const moveTo = async (index: number) => {
           if (visibleDots().length < 2) return
           const request = ++movement
-          try {
-            await imageAt(index)?.decode()
-          } catch {
-            return
-          }
+          // Some WebKit hosts reject decode() for images that are fine; move anyway.
+          await imageAt(index)
+            ?.decode()
+            .catch(() => undefined)
           if (request !== movement || signal.aborted) return
           if (index >= 0 && index < visibleDots().length) settle()
           activeIndex = wrap(index)
@@ -252,9 +253,6 @@ const slides = await Promise.all(
         }
 
         controls.hidden = false
-        photos.style.touchAction = 'pan-y'
-        // Keep native snapping from interrupting the controlled drag animation.
-        photos.style.scrollSnapType = 'none'
         dots.forEach((dot) =>
           dot.addEventListener(
             'click',
@@ -340,8 +338,12 @@ const slides = await Promise.all(
             )
               return
             window.clearInterval(timer)
+            // Touch and pen use native scrolling and snapping: browsers that
+            // embed WebKit (Opera, Chrome and others on iOS) may cancel custom
+            // pointer drags with their own gestures.
+            if (event.pointerType !== 'mouse') return
             movement++
-            if (event.pointerType === 'mouse') event.preventDefault()
+            event.preventDefault()
             photos.scrollTo({ left: photos.scrollLeft, behavior: 'instant' })
             settle()
             drag = {
@@ -350,7 +352,8 @@ const slides = await Promise.all(
               index: current(),
             }
             photos.setPointerCapture(event.pointerId)
-            photos.classList.add('dragging')
+            // Keep native snapping from interrupting the controlled drag animation.
+            photos.classList.add('dragging', 'free')
           },
           { signal }
         )
@@ -426,6 +429,10 @@ const slides = await Promise.all(
 
   .photos.dragging {
     cursor: grabbing;
+  }
+
+  .photos.free {
+    scroll-snap-type: none;
   }
 
   figure[hidden],
