@@ -8,6 +8,7 @@ import Community from '../components/home/Community.astro'
 import SectionDivider from '../components/home/SectionDivider.astro'
 import SiteLayout from '../layouts/SiteLayout.astro'
 import { homeLimits } from '../lib/api'
+import { pickHomePosts } from '../lib/home-posts'
 
 const { content } = Astro.locals
 const [animals, notices, posts, stories] = await Promise.all([
@@ -30,7 +31,7 @@ const [animals, notices, posts, stories] = await Promise.all([
     <Notices notices={notices.slice(0, homeLimits.notices)} />
     <Neutering />
     <Community
-      posts={posts.slice(0, homeLimits.posts)}
+      posts={pickHomePosts(posts, homeLimits.posts)}
       stories={stories.slice(0, homeLimits.stories)}
     />
   </main>
