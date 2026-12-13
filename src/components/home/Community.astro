@@ -2,6 +2,7 @@
 import { ArrowUpRight, PawPrint, Shirt, Stethoscope } from '@lucide/astro'
 import type { Post, Story } from '../../lib/api'
 import { postCategories } from '../../lib/post-category'
+import { formatDate } from '../../lib/format-date'
 import ContentImage from '../ContentImage.astro'
 
 interface Props {
@@ -27,29 +28,51 @@ const { posts, stories } = Astro.props
         </a>
       </header>
       <div class="highlights">
-        {posts.map((post) => (
-          <a class="highlight" href={`/publicacoes/${post.slug}/`}>
-            {post.image ? (
-              <ContentImage
-                class="cover"
-                image={post.image}
-                alt=""
-                maxWidth={480}
-                sizes="auto, (max-width: 35rem) 112px, 180px"
-                loading="lazy"
-                decoding="async"
-              />
-            ) : (
-              <span class="illustration" aria-hidden="true">
-                <Stethoscope size={48} stroke-width={1.5} />
-              </span>
-            )}
-            <p class="category">
-              {postCategories[post.category] ?? 'Publicações'}
-            </p>
-            <h3>{post.title}</h3>
-            <p class="description">{post.body}</p>
-          </a>
+        {[posts.slice(0, 1), posts.slice(1)].map((group, groupIndex) => (
+          <div class={groupIndex === 0 ? 'lead-post' : 'side-posts'}>
+            {group.map((post) => {
+              const index = groupIndex === 0 ? 0 : 1
+              return (
+                <a
+                  class:list={['highlight', { featured: index === 0 }]}
+                  href={`/publicacoes/${post.slug}/`}
+                >
+                  <span class="cover-frame">
+                    {post.image ? (
+                      <ContentImage
+                        class="cover"
+                        image={post.image}
+                        alt=""
+                        sizes={
+                          index === 0
+                            ? '(max-width: 48rem) calc(100vw - 32px), 560px'
+                            : '136px'
+                        }
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    ) : (
+                      <span class="illustration" aria-hidden="true">
+                        <Stethoscope size={index === 0 ? 64 : 36} stroke-width={1.5} />
+                      </span>
+                    )}
+                  </span>
+                  <span class="post-copy">
+                    <span class="meta">
+                      <span class="category">
+                        {postCategories[post.category] ?? 'Publicações'}
+                      </span>
+                      <time datetime={post.published_at}>
+                        {formatDate(post.published_at)}
+                      </time>
+                    </span>
+                    <h3>{post.title}</h3>
+                    <span class="description">{post.body}</span>
+                  </span>
+                </a>
+              )
+            })}
+          </div>
         ))}
       </div>
     </section>
@@ -135,11 +158,6 @@ const { posts, stories } = Astro.props
     font-size: clamp(24px, 3vw, 32px);
   }
 
-  .category,
-  .description {
-    margin: 0;
-  }
-
   .section-link {
     display: inline-flex;
     align-items: center;
@@ -151,46 +169,93 @@ const { posts, stories } = Astro.props
     text-decoration: none;
   }
 
-  .section-link:hover,
-  .highlight:hover h3 {
-    text-decoration: underline;
-    text-underline-offset: 4px;
+  @media (hover: hover) {
+    .section-link:hover,
+    .highlight:hover h3 {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
   }
 
+  /* Magazine: the newest post big on the left, the others as rows. */
   .highlights {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 20px 32px;
+  }
+
+  .side-posts {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .side-posts:empty {
+    display: none;
   }
 
   .highlight {
     display: grid;
-    grid-template-columns: 180px minmax(0, 1fr);
-    column-gap: 24px;
-    align-content: start;
+    grid-template-columns: 136px minmax(0, 1fr);
+    align-items: start;
+    gap: 18px;
     min-width: 0;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--color-border);
     color: inherit;
     text-decoration: none;
   }
 
-  .cover,
-  .illustration {
-    display: flex;
-    grid-row: 1 / 4;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 8 / 5;
-    border-radius: 16px;
-    object-fit: contain;
+  .highlight:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .featured {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .cover-frame {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 1;
+    border-radius: 14px;
     background: var(--color-soft);
+  }
+
+  .featured .cover-frame {
+    aspect-ratio: 16 / 9;
+    border-radius: 20px;
+  }
+
+  .cover-frame :global(.cover) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 30%;
+    transition: transform 0.4s ease;
+  }
+
+  @media (hover: hover) {
+    .highlight:hover :global(.cover) {
+      transform: scale(1.05);
+    }
   }
 
   .illustration {
     position: relative;
+    display: flex;
+    width: 100%;
+    height: 100%;
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    background: var(--color-soft);
     color: var(--color-primary);
   }
 
@@ -198,31 +263,81 @@ const { posts, stories } = Astro.props
     position: absolute;
     right: -8px;
     bottom: -24px;
-    width: 120px;
-    height: 120px;
+    width: 60%;
+    aspect-ratio: 1;
     border: 1px solid var(--color-border);
     border-radius: 50%;
     content: '';
   }
 
+  .post-copy {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .featured .post-copy {
+    gap: 6px;
+    padding-top: 4px;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    font-size: 12px;
+    color: var(--color-muted);
+  }
+
   .category {
     color: var(--color-primary);
-    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .category::after {
+    content: '·';
+    margin-left: 8px;
+    color: var(--color-muted);
+    font-weight: 400;
   }
 
   h3 {
-    margin: 4px 0 8px;
-    font-size: 20px;
-  }
-
-  .description {
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 3;
     line-clamp: 3;
     overflow: hidden;
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.3;
+  }
+
+  .featured h3 {
+    font-size: clamp(20px, 2.4vw, 26px);
+  }
+
+  .description {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
     color: var(--color-muted);
     font-size: 14px;
+  }
+
+  .featured .description {
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    font-size: 15px;
+  }
+
+  .highlight h3,
+  .description {
+    overflow-wrap: anywhere;
   }
 
   .shop-card {
@@ -377,11 +492,35 @@ const { posts, stories } = Astro.props
     }
   }
 
-  @media (max-width: 45rem) {
+  @media (max-width: 48rem) {
     .highlights {
+      grid-template-columns: minmax(0, 1fr);
       gap: 16px;
     }
 
+    .side-posts {
+      gap: 16px;
+    }
+
+    .featured .cover-frame {
+      aspect-ratio: 2 / 1;
+    }
+
+    .lead-post .featured {
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .highlight:not(.featured) {
+      padding-bottom: 16px;
+    }
+
+    .highlight:not(.featured) .description {
+      display: none;
+    }
+  }
+
+  @media (max-width: 45rem) {
     .shop-card {
       grid-template-columns: 96px minmax(0, 1fr);
       gap: 20px;
@@ -404,33 +543,17 @@ const { posts, stories } = Astro.props
       padding-inline: 16px;
     }
 
-    .highlights {
-      grid-template-columns: 1fr;
-      gap: 24px;
-    }
-
     .highlight {
-      grid-template-columns: 112px minmax(0, 1fr);
-      column-gap: 16px;
+      grid-template-columns: 88px minmax(0, 1fr);
+      gap: 14px;
     }
 
-    .cover,
-    .illustration {
+    .featured {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .cover-frame {
       border-radius: 12px;
-    }
-
-    .category {
-      margin-top: 0;
-    }
-
-    h3 {
-      margin-block: 4px 8px;
-      font-size: 18px;
-    }
-
-    .illustration::after {
-      width: 64px;
-      height: 64px;
     }
 
     .shop-card {
@@ -454,6 +577,10 @@ const { posts, stories } = Astro.props
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .cover-frame :global(.cover) {
+      transition: none;
+    }
+
     .shop-illustration {
       transition: none;
     }
