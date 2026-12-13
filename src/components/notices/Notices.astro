@@ -1,5 +1,5 @@
 ---
-import { ArrowUpRight, ChevronDown, Megaphone, Pin } from '@lucide/astro'
+import { ArrowUpRight, ChevronDown, Megaphone } from '@lucide/astro'
 import type { Notice } from '../../lib/api'
 import { formatDate } from '../../lib/format-date'
 import PageHeader from '../PageHeader.astro'
@@ -44,33 +44,35 @@ const { notices, showAll = false } = Astro.props
       </header>
     )}
     {notices.length > 0 ? (
-      <div class="notice-list">
+      <ul class="notice-list" role="list">
         {notices.map((notice) => (
-          <details>
-            <summary>
-              <span class="notice-icon">
-                {notice.isPinned ? (
-                  <Pin size={22} aria-label="Fixado" role="img" />
-                ) : (
-                  <Megaphone size={22} aria-hidden="true" />
-                )}
-              </span>
-              <span class="notice-copy">
-                <span class="metadata">
-                  <time datetime={notice.published_at}>
-                    {formatDate(notice.published_at)}
-                  </time>
+          <li>
+            <details class:list={{ pinned: notice.isPinned }}>
+              <summary>
+                <span class="notice-copy">
+                  <span class="metadata">
+                    {notice.isPinned && <span class="pin-tag">Fixado</span>}
+                    <time datetime={notice.published_at}>
+                      {formatDate(notice.published_at)}
+                    </time>
+                  </span>
+                  <span class="notice-title">{notice.title}</span>
                 </span>
-                <span class="notice-title">{notice.title}</span>
-              </span>
-              <ChevronDown class="chevron" size={20} aria-hidden="true" />
-            </summary>
-            <p class="notice-body">{notice.body}</p>
-          </details>
+                <ChevronDown class="chevron" size={20} aria-hidden="true" />
+              </summary>
+              <p class="notice-body">{notice.body}</p>
+            </details>
+          </li>
         ))}
-      </div>
+      </ul>
     ) : (
       <p>Nenhum comunicado por aqui no momento.</p>
+    )}
+    {!showAll && notices.length > 0 && (
+      <a class="view-all-bottom" href="/comunicados/">
+        Ver todos os comunicados
+        <ArrowUpRight size={18} aria-hidden="true" />
+      </a>
     )}
   </section>
 )}
@@ -101,24 +103,38 @@ const { notices, showAll = false } = Astro.props
   }
 
   .notice-list {
-    padding-inline: 24px;
-    border-left: 4px solid var(--color-primary);
-    border-radius: 20px;
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  details {
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    background: var(--color-surface);
+    transition: box-shadow 180ms ease;
+  }
+
+  details.pinned {
+    border-color: transparent;
     background: var(--color-soft);
   }
 
-  details + details {
-    border-top: 1px solid var(--color-border);
+  details:hover,
+  details[open] {
+    box-shadow: 0 6px 18px -10px rgb(23 60 40 / 0.35);
   }
 
   summary {
     box-sizing: border-box;
     display: grid;
-    grid-template-columns: 24px minmax(0, 1fr) 20px;
-    align-items: center;
-    gap: 16px;
+    grid-template-columns: minmax(0, 1fr) 20px;
+    align-items: start;
+    gap: 14px;
     min-height: 48px;
-    padding-block: 8px;
+    padding: 14px 16px;
     list-style: none;
     cursor: pointer;
   }
@@ -127,27 +143,53 @@ const { notices, showAll = false } = Astro.props
     display: none;
   }
 
-  .notice-icon {
-    display: inline-flex;
-    align-items: center;
-    color: var(--color-primary);
+  summary:focus-visible {
+    border-radius: 16px;
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  .notice-copy {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
   }
 
   .metadata {
-    display: inline-flex;
-    align-items: center;
+    display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 8px;
-    margin-right: 12px;
-    vertical-align: middle;
     font-size: 12px;
-    line-height: 1.4;
+    line-height: 1.5;
     color: var(--color-muted);
+  }
+
+  .pin-tag {
+    color: var(--color-primary);
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .pin-tag::after {
+    content: '·';
+    margin-left: 8px;
+    color: var(--color-muted);
+    font-weight: 400;
   }
 
   .notice-title {
     font-weight: 700;
-    line-height: 1.4;
+    line-height: 1.35;
+  }
+
+  details:not([open]) .notice-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
   }
 
   .notice-copy,
@@ -177,6 +219,7 @@ const { notices, showAll = false } = Astro.props
   }
 
   summary :global(.chevron) {
+    margin-top: 8px;
     color: var(--color-primary);
     transition: transform 180ms ease;
   }
@@ -187,13 +230,31 @@ const { notices, showAll = false } = Astro.props
 
   .notice-body {
     margin: 0;
-    padding: 0 0 16px 40px;
+    padding: 0 16px 16px;
+    color: var(--color-text);
     white-space: pre-line;
+  }
+
+  .view-all-bottom {
+    display: none;
   }
 
   @media (max-width: 47.999rem) {
     .view-all {
       display: none;
+    }
+
+    .view-all-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 48px;
+      margin-top: 12px;
+      color: var(--color-primary);
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
     }
   }
 
@@ -206,21 +267,19 @@ const { notices, showAll = false } = Astro.props
       padding-block: 32px 48px;
     }
 
-    .notice-list {
-      padding-inline: 16px;
-    }
-
     summary {
-      gap: 10px;
+      gap: 12px;
+      padding: 12px 14px;
     }
 
     .notice-body {
-      padding-inline: 0;
+      padding: 0 14px 14px;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    summary :global(.chevron) {
+    summary :global(.chevron),
+    details {
       transition: none;
     }
   }
