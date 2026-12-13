@@ -1,5 +1,5 @@
 ---
-import { Heart } from '@lucide/astro'
+import { Heart, X } from '@lucide/astro'
 import PageHeader from '../components/PageHeader.astro'
 import BrandIcon from '../components/BrandIcon.astro'
 import ContentImage from '../components/ContentImage.astro'
@@ -50,7 +50,12 @@ const contactUrl = getWhatsAppUrl(
                 {story.beforeImage && (
                   <div class="photo">
                     <span class="photo-label">Antes</span>
-                    <span class="photo-mount">
+                    <button
+                      type="button"
+                      class="photo-mount"
+                      aria-label={`Ampliar foto anterior de ${story.name}`}
+                      data-zoom
+                    >
                       <ContentImage
                         image={story.beforeImage}
                         alt={`Foto anterior de ${story.name}`}
@@ -58,12 +63,17 @@ const contactUrl = getWhatsAppUrl(
                         loading={index < 2 ? 'eager' : 'lazy'}
                         decoding="async"
                       />
-                    </span>
+                    </button>
                   </div>
                 )}
                 <div class="photo">
                   {story.beforeImage && <span class="photo-label">Hoje</span>}
-                  <span class="photo-mount">
+                  <button
+                    type="button"
+                    class="photo-mount"
+                    aria-label={`Ampliar foto atual de ${story.name}`}
+                    data-zoom
+                  >
                     <ContentImage
                       image={story.afterImage}
                       alt={`Foto atual de ${story.name}`}
@@ -71,7 +81,7 @@ const contactUrl = getWhatsAppUrl(
                       loading={index < 2 ? 'eager' : 'lazy'}
                       decoding="async"
                     />
-                  </span>
+                  </button>
                 </div>
               </div>
               <figcaption>
@@ -90,7 +100,49 @@ const contactUrl = getWhatsAppUrl(
       </p>
     )}
   </main>
+
+  <dialog class="photo-zoom" aria-label="Foto ampliada">
+    <form method="dialog">
+      <button class="close-zoom" type="submit" aria-label="Fechar foto">
+        <X size={22} aria-hidden="true" />
+      </button>
+    </form>
+    <img alt="" />
+  </dialog>
 </SiteLayout>
+
+<script>
+  import { onPageLoad } from '../lib/page-lifecycle'
+
+  // Click a photo and it opens enlarged; a click anywhere closes it.
+  onPageLoad(() => {
+    const dialog = document.querySelector<HTMLDialogElement>('.photo-zoom')
+    const zoomed = dialog?.querySelector('img')
+    if (!dialog || !zoomed) return
+    const controller = new AbortController()
+    const { signal } = controller
+    document
+      .querySelectorAll<HTMLButtonElement>('[data-zoom]')
+      .forEach((button) =>
+        button.addEventListener(
+          'click',
+          () => {
+            const photo = button.querySelector('img')
+            if (!photo) return
+            zoomed.src = photo.currentSrc || photo.src
+            zoomed.alt = photo.alt
+            dialog.showModal()
+          },
+          { signal }
+        )
+      )
+    dialog.addEventListener('click', () => dialog.close(), { signal })
+    return () => {
+      controller.abort()
+      dialog.close()
+    }
+  })
+</script>
 
 <style>
   main {
@@ -245,6 +297,59 @@ const contactUrl = getWhatsAppUrl(
     display: block;
     width: max-content;
     max-width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: zoom-in;
+  }
+
+  .photo-mount:focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 6px;
+  }
+
+  .photo-zoom {
+    max-width: calc(100vw - 32px);
+    max-height: calc(100dvh - 32px);
+    padding: 0;
+    border: 0;
+    background: none;
+    overflow: visible;
+    cursor: zoom-out;
+  }
+
+  .photo-zoom::backdrop {
+    background: color-mix(in srgb, var(--color-text) 80%, transparent);
+    backdrop-filter: blur(4px);
+  }
+
+  .photo-zoom img {
+    max-width: calc(100vw - 32px);
+    max-height: calc(100dvh - 32px);
+    outline: 0;
+    border-radius: 8px;
+    box-shadow: 0 24px 80px rgb(0 0 0 / 0.4);
+  }
+
+  .photo-zoom form {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    margin: 0;
+  }
+
+  .close-zoom {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--color-surface);
+    color: var(--color-primary);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.2);
+    cursor: pointer;
   }
 
   .photo-mount::before,

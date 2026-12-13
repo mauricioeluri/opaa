@@ -76,7 +76,6 @@ const details = [
     </div>
 
     <div class="animal-content">
-      <p class="status">Disponível para adoção</p>
       <h2 id={`animal-title-${animal.public_id}`}>{title}</h2>
       <dl>
         {details.map((detail) => (
@@ -263,12 +262,6 @@ const details = [
     padding: 32px 28px;
     min-width: 0;
     overflow-wrap: anywhere;
-  }
-
-  .status {
-    margin: 0 0 12px;
-    color: var(--color-primary);
-    font-weight: 700;
   }
 
   h2 {
