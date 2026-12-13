@@ -95,12 +95,12 @@ A mensagem inclui o link do animal.
 | `isMale`, `neutered`  | Booleanos obrigatórios, sem `null`.                                                      |
 | `ageGroup`            | Obrigatório: `puppy`, `adult` ou `senior`; o site não calcula idade.                     |
 | `published_at`        | Data e hora de publicação obrigatórias.                                                  |
-| `age`, `vaccinations` | Texto ou `null`; aparecem apenas nos detalhes quando informados.                         |
+| `age`                 | Texto ou `null`; aparece apenas nos detalhes quando informado.                           |
 | `isAgeApproximate`    | `true` para idade estimada; `false` quando não houver estimativa.                        |
 | `images`              | Lista de fotos; sem foto, a fonte deve informar `[]`; o site usa `animal-sem-foto.webp`. |
 
 Manter os mesmos campos nos registros: os tipos estão declarados em `src/lib/api.ts`.
-O site não escolhe foto padrão nem presume vacinação completa ou castração desconhecida.
+O site não escolhe foto padrão nem presume castração desconhecida.
 Os cards combinam nome, sexo e faixa etária; nos detalhes, o título usa só o nome
 ou “Ainda sem nome”.
 

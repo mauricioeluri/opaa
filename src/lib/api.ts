@@ -37,7 +37,6 @@ export interface Animal extends Publication {
   isAgeApproximate: boolean
   isMale: boolean
   neutered: boolean
-  vaccinations: string | null
   description: string
   /** `true` means "not adopted yet" (available for adoption), not stock. */
   available: boolean

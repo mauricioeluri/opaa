@@ -39,7 +39,6 @@ const details = [
     label: 'Castração',
     value: animal.neutered ? 'Sim' : 'Não',
   },
-  { label: 'Vacinas', value: animal.vaccinations },
   { label: 'Publicado em', value: formatDate(animal.published_at) },
 ].filter((detail) => detail.value?.trim())
 ---
