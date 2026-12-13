@@ -269,8 +269,11 @@ import { site } from '../config/site'
 
   .qr-code {
     display: block;
+    flex: none;
     width: min(224px, 100%);
     height: auto;
+    aspect-ratio: 1;
+    object-fit: contain;
     margin: 20px auto;
   }
 
