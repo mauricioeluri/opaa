@@ -1,47 +1,144 @@
 ---
-import { ArrowRight } from '@lucide/astro'
+import { PawPrint } from '@lucide/astro'
 import type { Animal } from '../../lib/api'
-import AnimalCard from '../animals/AnimalCard.astro'
+import { animalAgeGroups, getAnimalLabel } from '../../lib/animal-label'
+import ContentImage from '../ContentImage.astro'
 
 interface Props {
   animals: Animal[]
+  /** Every animal up for adoption, for the "and N more" card. */
+  total?: number
 }
 
-const { animals } = Astro.props
+const { animals, total = animals.length } = Astro.props
+const more = Math.max(0, total - animals.length)
+
+/** Name in the caption; unnamed animals get "Macho, adulto". */
+function captionOf(animal: Animal) {
+  const name = animal.name?.trim()
+  if (name) return name
+  const sex = animal.isMale ? 'Macho' : 'Fêmea'
+  return `${sex}, ${animalAgeGroups[animal.ageGroup].toLowerCase()}`
+}
+
+function tagsOf(animal: Animal) {
+  return [
+    animal.name?.trim() ? (animal.isMale ? 'Macho' : 'Fêmea') : null,
+    animal.age ? `${animal.isAgeApproximate ? '~' : ''}${animal.age}` : null,
+    animal.neutered ? 'Castrado' : null,
+    animal.hasDisability ? 'Especial' : null,
+  ].filter((tag): tag is string => Boolean(tag))
+}
 ---
 
 {animals.length > 0 && (
   <section class="adoption" id="animais" aria-labelledby="adoption-title">
-    <header>
-      <h2 id="adoption-title">
-        <a class="heading-link" href="/animais/">
-          Adoção responsável
-        </a>
-      </h2>
-    </header>
+    <div class="inner">
+      <header>
+        <h2 id="adoption-title">
+          <a class="heading-link" href="/animais/">
+            Adoção responsável
+          </a>
+        </h2>
+      </header>
 
-    <div class="cards">
-      {animals.map((animal) => (
-        <AnimalCard animal={animal} />
-      ))}
+      <ul class="board" role="list">
+        {animals.map((animal, index) => (
+          <li class="snap">
+            <a
+              class="polaroid animal-link"
+              href={`/animais/${animal.public_id}/`}
+              aria-label={getAnimalLabel(animal)}
+            >
+              <span class="tape" aria-hidden="true" />
+              <span class="photo">
+                <ContentImage
+                  image={animal.images[0]!}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  sizes="(max-width: 40rem) 72vw, 260px"
+                />
+                {animal.ageGroup === 'puppy' && (
+                  <span class="sticker" aria-hidden="true">Filhote!</span>
+                )}
+              </span>
+              <span class="caption">
+                <span class="name">{captionOf(animal)}</span>
+                <span class="tags">
+                  {tagsOf(animal).map((tag) => (
+                    <span>{tag}</span>
+                  ))}
+                </span>
+              </span>
+            </a>
+          </li>
+        ))}
+
+        <li class="snap">
+          <a class="polaroid more" href="/animais/">
+            <span class="tape" aria-hidden="true" />
+            <span class="photo more-photo">
+              <PawPrint size={56} stroke-width={1.5} aria-hidden="true" />
+              <span class="more-count">
+                {more > 0 ? `+${more}` : 'Todos'}
+              </span>
+              <span class="more-text">
+                {more > 0
+                  ? more === 1
+                    ? 'amigo esperando por você'
+                    : 'amigos esperando por você'
+                  : 'os animais para adoção'}
+              </span>
+            </span>
+            <span class="caption">
+              <span class="name">Conheça todos</span>
+              <span class="tags"><span>Ver a lista completa →</span></span>
+            </span>
+          </a>
+        </li>
+      </ul>
     </div>
-
-    <a class="button view-all" href="/animais/">
-      Ver todos os animais disponíveis para adoção
-      <ArrowRight size={20} aria-hidden="true" />
-    </a>
   </section>
 )}
 
+<script>
+  import { isPlainClick } from '../../lib/dom-events'
+  import { onPageLoad } from '../../lib/page-lifecycle'
+  import { openRouteModal } from '../../lib/route-modal'
+
+  // Same as the animal cards: open the animal in the modal, not a new page.
+  onPageLoad(() => {
+    document
+      .querySelectorAll<HTMLAnchorElement>('.adoption .animal-link')
+      .forEach((link) => {
+        link.addEventListener('click', (event) => {
+          if (!isPlainClick(event)) return
+          if (openRouteModal(new URL(link.href).pathname, link))
+            event.preventDefault()
+        })
+      })
+  })
+</script>
+
 <style>
   .adoption {
+    padding-block: 24px var(--section-gap);
+  }
+
+  .inner {
     max-width: 1120px;
     margin-inline: auto;
-    padding: 24px 24px var(--section-gap);
+    padding-inline: 24px;
   }
 
   header {
-    margin-bottom: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 16px 32px;
+    margin-bottom: 28px;
   }
 
   h2 {
@@ -50,30 +147,234 @@ const { animals } = Astro.props
     font-size: clamp(24px, 3vw, 32px);
   }
 
-  .cards {
+  /* The board: polaroids pinned slightly askew. */
+  .board {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
-    align-items: start;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 24px;
+    margin: 0;
+    padding: 12px 4px 8px;
+    list-style: none;
   }
 
-  .view-all.button {
+  .snap {
+    --tilt: -2deg;
+    min-width: 0;
+  }
+
+  .snap:nth-child(5n + 2) {
+    --tilt: 1.5deg;
+  }
+
+  .snap:nth-child(5n + 3) {
+    --tilt: -1deg;
+  }
+
+  .snap:nth-child(5n + 4) {
+    --tilt: 2.2deg;
+  }
+
+  .snap:nth-child(5n) {
+    --tilt: -1.4deg;
+  }
+
+  .polaroid {
+    position: relative;
     display: flex;
-    width: fit-content;
-    max-width: 100%;
-    margin: 24px auto 0;
-    font-size: 16px;
-    line-height: 1.35;
+    flex-direction: column;
+    height: 100%;
+    box-sizing: border-box;
+    padding: 12px 12px 0;
+    border-radius: 4px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    text-decoration: none;
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.08),
+      0 10px 24px -10px rgb(23 60 40 / 0.35);
+    transform: rotate(var(--tilt));
+    transition:
+      transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1.2),
+      box-shadow 0.25s ease;
   }
 
-  :global(.view-all > svg) {
-    flex-shrink: 0;
-    margin-left: auto;
+  .polaroid:hover,
+  .polaroid:focus-visible {
+    transform: rotate(0deg) translateY(-8px) scale(1.03);
+    box-shadow:
+      0 2px 4px rgb(0 0 0 / 0.08),
+      0 22px 40px -14px rgb(23 60 40 / 0.45);
+    outline: none;
   }
 
-  @media (max-width: 35rem) {
-    .adoption {
+  .polaroid:focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 4px;
+  }
+
+  .tape {
+    position: absolute;
+    z-index: 2;
+    top: -12px;
+    left: 50%;
+    width: 72px;
+    height: 24px;
+    background: color-mix(in srgb, #f6d67a 75%, transparent);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
+    transform: translateX(-50%) rotate(calc(var(--tilt) * -2 - 2deg));
+  }
+
+  .snap:nth-child(even) .tape {
+    background: color-mix(in srgb, #a9d8bd 80%, transparent);
+  }
+
+  .photo {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 4 / 5;
+    background: var(--color-soft);
+  }
+
+  .photo :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 30%;
+    transition: transform 0.5s ease;
+  }
+
+  .polaroid:hover .photo :global(img) {
+    transform: scale(1.06);
+  }
+
+  .sticker {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: #f6b93b;
+    color: #4a2c00;
+    font-family: 'Lilita One', sans-serif;
+    font-size: 15px;
+    box-shadow: 0 4px 10px rgb(0 0 0 / 0.2);
+    transform: rotate(-12deg);
+  }
+
+  .caption {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 84px;
+    padding: 12px 4px 14px;
+    text-align: center;
+  }
+
+  .name {
+    color: var(--color-primary);
+    font-family: 'Lilita One', sans-serif;
+    font-size: 22px;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 10px;
+    color: var(--color-muted);
+    font-size: 13px;
+  }
+
+  .tags > span + span::before {
+    content: '·';
+    margin-right: 10px;
+    color: var(--color-border);
+  }
+
+  /* Last card: the rest of the animals. */
+  .more-photo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 16px;
+    background:
+      radial-gradient(circle at 30% 20%, #2a8a58, transparent 60%),
+      var(--color-primary);
+    color: var(--color-surface);
+    text-align: center;
+  }
+
+  .more-count {
+    font-family: 'Lilita One', sans-serif;
+    font-size: clamp(40px, 5vw, 56px);
+    line-height: 1;
+  }
+
+  .more-text {
+    font-size: 14px;
+    font-weight: 700;
+    opacity: 0.9;
+  }
+
+  /* Phones and tablets: a row of polaroids to swipe through. */
+  @media (max-width: 64rem) {
+    .inner {
+      padding-inline: 0;
+    }
+
+    header {
+      padding-inline: 24px;
+      margin-bottom: 20px;
+    }
+
+    .board {
+      display: flex;
+      gap: 20px;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: 24px;
+      padding: 20px 24px 24px;
+      scrollbar-width: none;
+    }
+
+    .board::-webkit-scrollbar {
+      display: none;
+    }
+
+    .snap {
+      flex: 0 0 min(68vw, 250px);
+      scroll-snap-align: start;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    header {
       padding-inline: 16px;
+    }
+
+    .board {
+      scroll-padding-inline: 16px;
+      padding-inline: 16px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .polaroid,
+    .photo :global(img) {
+      transition: none;
     }
   }
 </style>

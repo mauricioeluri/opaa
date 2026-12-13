@@ -23,7 +23,10 @@ const [animals, notices, posts, stories] = await Promise.all([
     <Hero />
     <Donation />
     <SectionDivider />
-    <Adoption animals={animals.slice(0, homeLimits.animals)} />
+    <Adoption
+      animals={animals.slice(0, homeLimits.animals)}
+      total={animals.length}
+    />
     <Notices notices={notices.slice(0, homeLimits.notices)} />
     <Neutering />
     <Community

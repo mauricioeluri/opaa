@@ -89,7 +89,7 @@ export interface Product {
 }
 
 /** Maximum items shown on the home page for each kind of content. */
-export const homeLimits = { animals: 2, posts: 3, notices: 6, stories: 6 }
+export const homeLimits = { animals: 4, posts: 3, notices: 6, stories: 6 }
 
 /**
  * The content could not be read (API down or slow, key revoked, unexpected
