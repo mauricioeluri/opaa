@@ -50,6 +50,20 @@ const { bare = false, ...seo } = Astro.props
         #contribuir .close-form {
           display: none;
         }
+        /* The mobile menu starts closed; without JS there is no toggle. */
+        @media (max-width: 63.999rem) {
+          .topbar .menu-toggle {
+            display: none !important;
+          }
+          .topbar nav {
+            grid-template-rows: 1fr !important;
+            visibility: visible !important;
+          }
+          .topbar ul {
+            opacity: 1 !important;
+            transform: none !important;
+          }
+        }
       </style>
     </noscript>
     <script is:inline>

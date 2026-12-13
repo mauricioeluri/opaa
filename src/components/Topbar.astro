@@ -18,7 +18,7 @@ const items = [
 ]
 ---
 
-<header class="topbar">
+<header class="topbar" data-menu-open="false">
   <div class="container">
     <a class="brand" href="/" aria-label={`${site.name} — página inicial`}>
       <Image
@@ -37,7 +37,6 @@ const items = [
       aria-expanded="false"
       aria-controls="main-navigation"
       aria-label="Abrir menu"
-      hidden
     >
       Menu
       <span class="open-icon" aria-hidden="true">
@@ -159,7 +158,6 @@ const items = [
       const closeMenu = () => setMenuOpen(false)
 
       closeMenu()
-      toggle.hidden = false
 
       toggle.addEventListener('click', () => {
         const open = toggle.getAttribute('aria-expanded') !== 'true'
