@@ -1,0 +1,188 @@
+/*
+ * Shared by the route modals of a list (animals, shop), marked .list-modal:
+ * the previous/next bar, the slide-in, and on phones a full-screen sheet where
+ * only .modal-content scrolls, with a cue while there is more below.
+ * Phone rules carry [open] so they outweigh the components' scoped rules.
+ */
+
+.list-modal .modal-navigation {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--color-border);
+  font-size: 14px;
+}
+
+.list-modal .modal-navigation a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  color: var(--color-primary);
+  text-decoration: none;
+  text-underline-offset: 4px;
+}
+
+.list-modal .modal-navigation a:hover {
+  text-decoration: underline;
+}
+
+.list-modal .next-item {
+  text-align: right;
+}
+
+.list-modal .item-count {
+  color: var(--color-muted);
+  text-align: center;
+}
+
+.list-modal .narrow-only,
+.list-modal .scroll-cue {
+  display: none;
+}
+
+/* The item that opens slides in from the side it came from. */
+.list-modal[data-enter='next'] .modal-content {
+  animation: list-modal-from-right 260ms ease-out;
+}
+
+.list-modal[data-enter='previous'] .modal-content {
+  animation: list-modal-from-left 260ms ease-out;
+}
+
+@keyframes list-modal-from-right {
+  from {
+    opacity: 0.4;
+    transform: translateX(48px);
+  }
+}
+
+@keyframes list-modal-from-left {
+  from {
+    opacity: 0.4;
+    transform: translateX(-48px);
+  }
+}
+
+@keyframes list-modal-nudge {
+  50% {
+    padding-bottom: 4px;
+  }
+}
+
+@media (max-width: 47.999rem) {
+  .list-modal .wide-only {
+    display: none;
+  }
+
+  .list-modal .narrow-only {
+    display: inline;
+  }
+
+  /* Phones: a full-screen sheet. Only the content scrolls; the close button
+     and the navigation bar stay put. */
+  dialog.list-modal[open] {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    border-radius: 0;
+    overflow: hidden;
+  }
+
+  .list-modal[open] .close-row {
+    position: absolute;
+    top: max(12px, env(safe-area-inset-top));
+    right: 12px;
+    height: auto;
+    padding: 0;
+  }
+
+  .list-modal[open] .modal-close {
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.15);
+  }
+
+  .list-modal[open] .modal-content {
+    flex: 1;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* "There is more below": a fade over the end of the visible content and a
+     button, just above the navigation bar. */
+  .list-modal .scroll-cue:not([hidden]) {
+    position: absolute;
+    right: 0;
+    bottom: var(--nav-height, 0px);
+    left: 0;
+    z-index: 2;
+    display: flex;
+    align-items: end;
+    justify-content: center;
+    gap: 4px;
+    height: 72px;
+    padding: 0 0 10px;
+    border: 0;
+    background: linear-gradient(
+      to bottom,
+      transparent,
+      color-mix(in srgb, var(--color-surface) 92%, transparent) 70%
+    );
+    color: var(--color-primary);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    animation: list-modal-nudge 1.6s ease-in-out infinite;
+  }
+
+  .list-modal:has(.modal-navigation) {
+    --nav-height: 64px;
+  }
+
+  /* One row: previous, "2 de 6", next. */
+  .list-modal .modal-navigation {
+    box-sizing: border-box;
+    flex: none;
+    gap: 8px;
+    min-height: 64px;
+    padding: 8px 12px max(8px, env(safe-area-inset-bottom));
+    background: var(--color-surface);
+    box-shadow: 0 -6px 16px -10px rgb(23 60 40 / 0.35);
+  }
+
+  .list-modal .modal-navigation a {
+    box-sizing: border-box;
+    justify-content: center;
+    width: 100%;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: var(--color-soft);
+    font-weight: 700;
+  }
+
+  .list-modal .next-item a {
+    background: var(--color-primary);
+    color: var(--color-surface);
+  }
+
+  .list-modal .item-count {
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .list-modal[data-enter] .modal-content,
+  .list-modal .scroll-cue:not([hidden]) {
+    animation: none;
+  }
+}

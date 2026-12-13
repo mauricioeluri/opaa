@@ -34,8 +34,14 @@ const { products, product } = Astro.props
 
     {products.length > 0 ? (
       <section class="products" aria-label="Produtos da loja solidária">
-        {products.map((product) => (
-          <ProductCard product={product} />
+        {products.map((product, index) => (
+          <ProductCard
+            product={product}
+            index={index}
+            total={products.length}
+            previous={products[index - 1]?.public_id}
+            next={products[index + 1]?.public_id}
+          />
         ))}
       </section>
     ) : (

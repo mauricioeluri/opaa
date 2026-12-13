@@ -355,7 +355,7 @@ function tagsOf(animal: Animal) {
     }
 
     .snap {
-      flex: 0 0 min(68vw, 250px);
+      flex: 0 0 min(58vw, 212px);
       scroll-snap-align: start;
     }
   }
@@ -368,6 +368,15 @@ function tagsOf(animal: Animal) {
     .board {
       scroll-padding-inline: 16px;
       padding-inline: 16px;
+    }
+
+    /* Smaller on phones: more of the next polaroid shows. */
+    .snap {
+      flex-basis: min(49vw, 180px);
+    }
+
+    .name {
+      font-size: 17px;
     }
   }
 

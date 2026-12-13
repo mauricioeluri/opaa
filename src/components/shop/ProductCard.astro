@@ -9,9 +9,13 @@ import ProductModal from './ProductModal.astro'
 
 interface Props {
   product: Product
+  index: number
+  total: number
+  previous?: string
+  next?: string
 }
 
-const { product } = Astro.props
+const { product, index, total, previous, next } = Astro.props
 const availableVariants = product.variants.filter(
   (item) => item.stock_quantity !== 0
 )
@@ -69,7 +73,13 @@ const contactUrl = getWhatsAppUrl(
     </noscript>
   </div>
 </article>
-<ProductModal product={product} />
+<ProductModal
+  product={product}
+  index={index}
+  total={total}
+  previous={previous}
+  next={next}
+/>
 
 <style>
   .product-card {

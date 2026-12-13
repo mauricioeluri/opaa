@@ -1,17 +1,28 @@
 ---
-import { ImageOff, X } from '@lucide/astro'
+import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ImageOff,
+  X,
+} from '@lucide/astro'
 import { site } from '../../config/site'
 import type { Product } from '../../lib/api'
 import { formatPrice } from '../../lib/format-price'
 import { getWhatsAppUrl } from '../../lib/whatsapp'
 import BrandIcon from '../BrandIcon.astro'
 import PhotoSlider from '../PhotoSlider.astro'
+import '../../styles/list-modal.css'
 
 interface Props {
   product: Product
+  index: number
+  total: number
+  previous?: string
+  next?: string
 }
 
-const { product } = Astro.props
+const { product, index, total, previous, next } = Astro.props
 const initial =
   product.variants.find((variant) => variant.stock_quantity !== 0) ??
   product.variants[0]
@@ -26,7 +37,8 @@ const contactUrl = getWhatsAppUrl(
 ---
 
 <dialog
-  class="product-modal"
+  class="product-modal list-modal"
+  data-product-path={`/loja/${product.public_id}/`}
   id={`detalhes-${product.public_id}`}
   aria-labelledby={`product-${product.public_id}`}
   data-product={JSON.stringify(product)}
@@ -34,7 +46,7 @@ const contactUrl = getWhatsAppUrl(
   data-contact-phone={site.phone}
 >
   <form method="dialog" class="close-row">
-    <button class="close-product" type="submit" aria-label="Fechar produto">
+    <button class="close-product modal-close" type="submit" aria-label="Fechar produto">
       <X size={22} aria-hidden="true" />
     </button>
   </form>
@@ -115,11 +127,57 @@ const contactUrl = getWhatsAppUrl(
       </form>
     </div>
   </div>
+  <button
+    type="button"
+    class="scroll-cue"
+    aria-hidden="true"
+    tabindex="-1"
+    hidden
+  >
+    Ver mais
+    <ChevronDown size={18} aria-hidden="true" />
+  </button>
+  {total > 1 && (
+    <nav class="modal-navigation" aria-label="Navegar entre produtos">
+      <div class="previous-item">
+        {previous && (
+          <a href={`/loja/${previous}/`} data-modal-navigation="previous">
+            <ChevronLeft size={18} aria-hidden="true" />
+            <span>
+              <span class="wide-only">Produto anterior</span>
+              <span class="narrow-only">Anterior</span>
+            </span>
+          </a>
+        )}
+      </div>
+      <span class="item-count">
+        <span class="wide-only">Produto </span>
+        {index + 1} de {total}
+      </span>
+      <div class="next-item">
+        {next && (
+          <a href={`/loja/${next}/`} data-modal-navigation="next">
+            <span>
+              <span class="wide-only">Próximo produto</span>
+              <span class="narrow-only">Próximo</span>
+            </span>
+            <ChevronRight size={18} aria-hidden="true" />
+          </a>
+        )}
+      </div>
+    </nav>
+  )}
 </dialog>
 
 <script>
   import type { Product } from '../../lib/api'
   import { formatPrice } from '../../lib/format-price'
+  import { isPlainClick } from '../../lib/dom-events'
+  import {
+    attachScrollCue,
+    attachSwipe,
+    enterFrom,
+  } from '../../lib/modal-gestures'
   import { onPageLoad } from '../../lib/page-lifecycle'
   import { attachRouteModal, openRouteModal } from '../../lib/route-modal'
   import { getWhatsAppUrl } from '../../lib/whatsapp'
@@ -285,7 +343,36 @@ const contactUrl = getWhatsAppUrl(
       )
     })
 
-    return () => cleanups.forEach((cleanup) => cleanup())
+    const controller = new AbortController()
+    dialogs.forEach((dialog) => {
+      attachSwipe(dialog, controller.signal)
+      attachScrollCue(dialog, controller.signal)
+      dialog
+        .querySelectorAll<HTMLAnchorElement>('[data-modal-navigation]')
+        .forEach((link) => {
+          link.addEventListener(
+            'click',
+            (event) => {
+              if (!isPlainClick(event)) return
+              const target = new URL(link.href).pathname
+              if (!openRouteModal(target, undefined, true)) return
+              event.preventDefault()
+              enterFrom(
+                document.querySelector<HTMLElement>(
+                  `.product-modal[data-product-path="${target}"]`
+                ),
+                link.dataset.modalNavigation ?? 'next'
+              )
+            },
+            { signal: controller.signal }
+          )
+        })
+    })
+
+    return () => {
+      controller.abort()
+      cleanups.forEach((cleanup) => cleanup())
+    }
   })
 </script>
 
@@ -469,8 +556,9 @@ const contactUrl = getWhatsAppUrl(
     }
 
     .gallery {
-      padding: 24px;
-      --product-photo-height: clamp(280px, 55dvh, 420px);
+      padding: 16px;
+      padding-top: max(16px, env(safe-area-inset-top));
+      --product-photo-height: clamp(240px, 46dvh, 380px);
     }
 
     .product-body {
