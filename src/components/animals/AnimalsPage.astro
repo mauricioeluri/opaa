@@ -22,7 +22,7 @@ const hasSpecialNeeds = animals.some((animal) => animal.hasDisability)
   title={`${animal ? animal.name?.trim() || 'Ainda sem nome' : 'Animais disponíveis para adoção'} | ${site.name}`}
   description={
     animal?.description ??
-    'Conheça os animais disponíveis para adoção na OPAA Alegrete. Encontre um novo amigo e fale com a ONG para saber mais.'
+    'Conheça os animais disponíveis para adoção na OPAA. Encontre um novo amigo e fale com a ONG para saber mais.'
   }
   image={animal?.images[0]?.src}
   imageAlt={

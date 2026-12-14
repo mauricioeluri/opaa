@@ -8,7 +8,7 @@ const notices = await Astro.locals.content.getNotices()
 
 <SiteLayout
   title={`Comunicados e alertas | ${site.name}`}
-  description="Confira os comunicados e alertas da OPAA Alegrete, com avisos e orientações para a comunidade."
+  description="Confira os comunicados e alertas da OPAA, com avisos e orientações para a comunidade."
 >
   <main id="conteudo" tabindex="-1">
     <Notices notices={notices} showAll />

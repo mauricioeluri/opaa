@@ -1,7 +1,6 @@
 export const site = {
-  name: 'OPAA Alegrete',
-  /** Shown next to the logo: OPAA already stands for "…do Alegrete". */
-  shortName: 'OPAA',
+  /** Never "OPAA Alegrete": OPAA already stands for "…do Alegrete". */
+  name: 'OPAA',
   institution: 'Organização de Proteção Animal do Alegrete – ONG OPAA',
   cnpj: '10.825.728/0001-06',
   email: 'alegreteongopaa@gmail.com',
@@ -17,7 +16,7 @@ export const site = {
     addressCountry: 'BR',
     postalCode: '97541-160',
   },
-  title: 'OPAA Alegrete | Proteção animal em Alegrete, RS',
+  title: 'OPAA | Organização de Proteção Animal do Alegrete',
   slogan: 'Juntos pela proteção animal',
   facebook: 'ong.opaa',
   instagram: 'ong.opaa',

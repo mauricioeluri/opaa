@@ -1,4 +1,4 @@
-# OPAA Alegrete
+# OPAA
 
 Site da ONG para apresentar seu trabalho, divulgar animais para adoção e facilitar
 doações. Usa **Astro** renderizando as páginas num **Cloudflare Worker**, **TypeScript**

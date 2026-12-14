@@ -1,4 +1,4 @@
-# Kit de marca — OPAA Alegrete
+# Kit de marca — OPAA
 
 [PDF para compartilhar](../public/docs/opaa-brand-kit.pdf).
 
@@ -7,7 +7,7 @@ animais, sem filtros de IA.
 
 ## Marca
 
-- **Nome:** OPAA Alegrete.
+- **Nome:** OPAA. Nunca "OPAA Alegrete": a sigla já inclui "do Alegrete".
 - **Nome institucional:** Organização de Proteção Animal do Alegrete – ONG OPAA.
 - **Assinatura:** Juntos pela proteção animal.
 
