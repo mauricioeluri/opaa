@@ -20,7 +20,7 @@ Use `.env.example` como referência. Configure no ambiente de build da Cloudflar
 
 | Variável                   | Valor                                                       |
 | -------------------------- | ----------------------------------------------------------- |
-| `SITE_URL`                 | Domínio HTTPS definitivo, sem caminho. Ainda não informado. |
+| `SITE_URL`                 | `https://opaalegrete.org.br` (domínio definitivo).          |
 | `SITE_INDEXABLE`           | `true` na produção pronta; `false` nos previews.            |
 | `GOOGLE_SITE_VERIFICATION` | Código do Search Console, se usar meta tag.                 |
 | `BING_SITE_VERIFICATION`   | Código do Bing, se usar meta tag.                           |
@@ -28,7 +28,9 @@ Use `.env.example` como referência. Configure no ambiente de build da Cloudflar
 Os códigos de verificação são opcionais; com verificação por DNS, deixe-os vazios.
 Na meta tag, copie somente o valor de `content`. Alterar variáveis exige novo build.
 `SITE_URL` também define o domínio do link enviado na mensagem de adoção pelo
-WhatsApp. Configure-o antes de publicar; localmente, esse link usa o servidor local.
+WhatsApp e faz `www.opaalegrete.org.br` redirecionar para o domínio principal
+(`src/middleware.ts`). Configure-o antes de publicar; localmente, esse link usa o
+servidor local.
 
 Antes de ativar a indexação, confirme o conteúdo e confira título, descrição,
 canonical, `/robots.txt` e `/sitemap.xml` no domínio publicado. Depois, envie o
