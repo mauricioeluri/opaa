@@ -9,7 +9,7 @@ export const site = {
   description:
     'Desde março de 2009, a OPAA atua pela proteção animal em Alegrete, RS, com resgates, castração e vacinação. Ajude como sócio, voluntário ou lar temporário.',
   address: {
-    streetAddress: 'Rua Dr. Quintana, 120, sala 01, bairro Centro',
+    streetAddress: 'Rua Dr. Quintana, 120, sala 02, bairro Centro',
     addressLocality: 'Alegrete',
     addressRegion: 'RS',
     addressCountry: 'BR',

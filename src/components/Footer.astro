@@ -97,22 +97,25 @@ const socialLinks = getSocialLinks(site.facebook, site.instagram).map(
     </div>
 
     <div class="bottom">
-      <small>© {new Date().getFullYear()} OPAA</small>
-      <a
-        href="/docs/opaa-brand-kit.pdf"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        Kit de marca
-      </a>
+      <p class="legal">
+        <small>© {new Date().getFullYear()} OPAA Alegrete</small>
+        <span aria-hidden="true">·</span>
+        <a
+          href="/docs/opaa-brand-kit.pdf"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Kit de marca
+        </a>
+      </p>
       <a
         class="made-by"
         href="https://todapata.controll.net.br"
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Site feito pela Todapata (abre em outra aba)"
+        aria-label="Desenvolvido pela Todapata (abre em outra aba)"
       >
-        <span>Site feito pela</span>
+        <span>Desenvolvido por</span>
         <Image
           src="/branding/todapata-logo-horizontal.svg"
           alt=""
@@ -242,45 +245,66 @@ const socialLinks = getSocialLinks(site.facebook, site.instagram).map(
     margin-top: 3px;
   }
 
+  /* One quiet line: the legal bits on the left, the credit on the right. */
   .bottom {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: 0 24px;
+    gap: 4px 24px;
     margin-top: 40px;
-    padding-top: 20px;
+    padding-top: 16px;
     border-top: 1px solid var(--color-border);
+    color: var(--color-muted);
+    font-size: 13px;
+  }
+
+  /* Keep the line clear of the floating "Avisar a OPAA" button. */
+  :global(body:has(.animal-notice)) .bottom {
+    padding-right: 200px;
+  }
+
+  .legal {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font-size: inherit;
   }
 
   small {
-    display: flex;
-    align-items: center;
-    min-height: 44px;
-    font-size: 12px;
+    font-size: inherit;
   }
 
+  /* Same type on both sides: small, muted, no underline until hovered. */
   .bottom a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    font-size: 12px;
+    color: inherit;
+    text-decoration: none;
+    text-underline-offset: 4px;
+  }
+
+  .legal a:hover {
+    color: var(--color-primary);
+    text-decoration: underline;
   }
 
   .made-by {
-    gap: 8px;
-    text-decoration: none;
-  }
-
-  .made-by:hover span {
-    text-decoration: underline;
-    text-underline-offset: 4px;
+    gap: 10px;
   }
 
   .made-by img {
     display: block;
-    width: 125px;
+    width: 92px;
     height: auto;
+    opacity: 0.85;
+    transition: opacity 0.2s ease;
+  }
+
+  .made-by:hover img {
+    opacity: 1;
   }
 
   @media (max-width: 55rem) {
@@ -296,10 +320,19 @@ const socialLinks = getSocialLinks(site.facebook, site.instagram).map(
       padding-inline: 16px;
     }
 
-    .bottom {
+    .bottom,
+    :global(body:has(.animal-notice)) .bottom {
       flex-direction: column;
-      align-items: flex-start;
+      align-items: center;
+      gap: 0;
       margin-top: 28px;
+      padding-right: 0;
+      text-align: center;
+    }
+
+    /* Room below the credit for the floating button. */
+    :global(body:has(.animal-notice)) .bottom {
+      padding-bottom: 72px;
     }
   }
 </style>

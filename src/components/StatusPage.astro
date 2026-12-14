@@ -86,14 +86,30 @@ const { title, description, imageAlt, action, detail, bare } = Astro.props
   @media (max-width: 47.999rem) {
     main {
       grid-template-columns: minmax(0, 1fr);
-      gap: 24px;
-      padding: 48px 16px;
+      align-content: center;
+      justify-items: center;
+      gap: 20px;
+      padding: 32px 20px max(32px, env(safe-area-inset-bottom));
       text-align: center;
     }
 
+    main.bare {
+      min-height: 100dvh;
+    }
+
+    /* The dog sits at the bottom left of the GIF, with blank space above and
+       to its right: crop to it so it lines up with the centered text. */
     img {
-      max-width: 240px;
-      justify-self: center;
+      width: min(200px, 56vw);
+      aspect-ratio: 0.88;
+      object-fit: cover;
+      object-position: 0 100%;
+      /* Its head still leans left in the crop: center the dog itself. */
+      translate: 18% 0;
+    }
+
+    p {
+      margin: 12px 0 20px;
     }
   }
 </style>
