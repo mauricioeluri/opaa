@@ -21,7 +21,7 @@ const description = post.body.replace(/\s+/g, ' ').trim().slice(0, 160)
   image={image?.src}
   imageAlt={post.title}
 >
-  <main>
+  <main id="conteudo" tabindex="-1">
     <a class="back-link" href="/publicacoes/">
       <ArrowLeft size={18} aria-hidden="true" />
       Todas as publicações

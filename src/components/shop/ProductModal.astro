@@ -355,7 +355,12 @@ const contactUrl = getWhatsAppUrl(
             (event) => {
               if (!isPlainClick(event)) return
               const target = new URL(link.href).pathname
-              if (!openRouteModal(target, undefined, true)) return
+              // Closing it later returns the focus to this product's card.
+              const id = target.split('/').filter(Boolean).pop()
+              const card = document.querySelector<HTMLElement>(
+                `#produto-${CSS.escape(id ?? '')} .open-product`
+              )
+              if (!openRouteModal(target, card ?? undefined, true)) return
               event.preventDefault()
               enterFrom(
                 document.querySelector<HTMLElement>(

@@ -23,7 +23,7 @@ const { products, product } = Astro.props
   image={product?.images[0]?.src}
   imageAlt={product ? `Foto de ${product.name}` : undefined}
 >
-  <main>
+  <main id="conteudo" tabindex="-1">
     <PageHeader
       label="Loja solidária"
       title="Leve essa causa com você"

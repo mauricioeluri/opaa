@@ -22,7 +22,7 @@ const { title, description, imageAlt, action, detail, bare } = Astro.props
   noindex
   {bare}
 >
-  <main class:list={{ bare }}>
+  <main id="conteudo" tabindex="-1" class:list={{ bare }}>
     <img
       src="/images/confused-dog.gif"
       alt={imageAlt}

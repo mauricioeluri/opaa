@@ -10,7 +10,7 @@ const notices = await Astro.locals.content.getNotices()
   title={`Comunicados e alertas | ${site.name}`}
   description="Confira os comunicados e alertas da OPAA Alegrete, com avisos e orientações para a comunidade."
 >
-  <main>
+  <main id="conteudo" tabindex="-1">
     <Notices notices={notices} showAll />
   </main>
 </SiteLayout>

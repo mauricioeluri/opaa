@@ -163,7 +163,11 @@ const details = [
               (event) => {
                 if (!isPlainClick(event)) return
                 const target = new URL(link.href).pathname
-                if (openRouteModal(target, undefined, true)) {
+                // Closing it later returns the focus to this animal's card.
+                const card = document.querySelector<HTMLElement>(
+                  `.animal-link[href="${target}"]`
+                )
+                if (openRouteModal(target, card ?? undefined, true)) {
                   event.preventDefault()
                   enterFrom(
                     document.querySelector<HTMLElement>(

@@ -8,9 +8,17 @@
 const SWIPE_DISTANCE = 60
 const SWIPE_TIME = 700
 
-/** Plays the slide-in of the item that is opening, from the swipe side. */
+/**
+ * Opening the previous or next item: plays its slide-in from that side and
+ * keeps the focus on the same link in it ("Próximo" stays on "Próximo"), or on
+ * the other one at the end of the list, so the keyboard can keep going.
+ */
 export function enterFrom(target: HTMLElement | null, direction: string) {
   if (!target) return
+  const link =
+    target.querySelector<HTMLElement>(`[data-modal-navigation="${direction}"]`) ??
+    target.querySelector<HTMLElement>('[data-modal-navigation]')
+  link?.focus({ preventScroll: true })
   target.dataset.enter = direction
   target.addEventListener(
     'animationend',

@@ -87,6 +87,11 @@ const { bare = false, ...seo } = Astro.props
   </head>
   <body id="inicio" class:list={{ bare }}>
     <NavigationProgress />
+    {!bare && (
+      <a class="skip-link" href="#conteudo">
+        Pular para o conteúdo
+      </a>
+    )}
     {!bare && <Topbar />}
     <slot />
     {!bare && <Footer />}
@@ -116,6 +121,32 @@ const { bare = false, ...seo } = Astro.props
 
   body.bare {
     padding-top: 0;
+  }
+
+  /* First Tab stop: jumps over the menu. Hidden until focused. */
+  .skip-link {
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    z-index: 100;
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: var(--color-primary);
+    color: var(--color-surface);
+    font-weight: 700;
+    text-decoration: none;
+    transform: translateY(-200%);
+  }
+
+  .skip-link:focus-visible {
+    transform: none;
+    outline: 3px solid var(--color-primary);
+    outline-offset: 3px;
+  }
+
+  /* The skip link's target: focusable, without a ring around the page. */
+  :global(main:focus) {
+    outline: none;
   }
 
   html:has(dialog[open]) {

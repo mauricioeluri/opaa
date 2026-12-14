@@ -10,6 +10,11 @@ interface Props {
   autoplay?: boolean
   thumbnails?: boolean
   sizes?: string
+  /**
+   * Whether Tab reaches the dots. Off in list cards: there the card's link is
+   * the one stop, and its page or modal shows every photo.
+   */
+  keyboardControls?: boolean
 }
 
 const {
@@ -19,6 +24,7 @@ const {
   autoplay = false,
   thumbnails = false,
   sizes: imageSizes,
+  keyboardControls = true,
 } = Astro.props
 const sizes =
   imageSizes ??
@@ -48,20 +54,15 @@ const slides = await Promise.all(
 <div
   class:list={['image-slider', `slider-${variant}`]}
   data-autoplay={autoplay}
+  data-keyboard={String(keyboardControls)}
   role="group"
   aria-label={label}
   aria-roledescription="carrossel"
 >
-  <div
-    class="photos"
-    role={images.length > 1 ? 'group' : undefined}
-    tabindex={images.length > 1 ? 0 : undefined}
-    aria-label={
-      images.length > 1
-        ? 'Fotos; use as setas do teclado para navegar'
-        : undefined
-    }
-  >
+  <!-- The photos are never a Tab stop (tabindex -1 also stops browsers from
+       making the scroller focusable): the dots or thumbnails are the controls,
+       and the arrow keys move between them. -->
+  <div class="photos" tabindex="-1">
     {slides.map((image, index) => (
       <figure data-image-id={image.id}>
         <ContentImage
@@ -91,6 +92,7 @@ const slides = await Promise.all(
           data-image-id={image.id}
           aria-label={`Mostrar foto ${index + 1} de ${images.length}`}
           aria-current={index === 0 ? 'true' : 'false'}
+          tabindex={keyboardControls && index === 0 ? undefined : -1}
         >
           {thumbnails && (
             <ContentImage image={image} alt="" maxWidth={64} loading="eager" />
@@ -181,6 +183,7 @@ const slides = await Promise.all(
         )
         const clones: HTMLElement[] = []
         const automatic = slider.dataset.autoplay === 'true'
+        const keyboard = slider.dataset.keyboard === 'true'
         let timer: number | undefined
         let settleTimer: number | undefined
         let activeIndex = 0
@@ -293,13 +296,13 @@ const slides = await Promise.all(
             })
           }
           controls.hidden = visibleDots().length < 2
-          if (visibleDots().length > 1) photos.tabIndex = 0
-          else photos.removeAttribute('tabindex')
+          photos.classList.toggle('draggable', visibleDots().length > 1)
           activeIndex = 0
           reposition()
-          visibleDots().forEach((dot, index) =>
+          visibleDots().forEach((dot, index) => {
             dot.setAttribute('aria-current', String(index === 0))
-          )
+            if (keyboard) dot.tabIndex = index === 0 ? 0 : -1
+          })
           updateTimer()
         }
         slider.addEventListener('photo-slider:filter', filterImages, { signal })
@@ -308,23 +311,28 @@ const slides = await Promise.all(
           'scroll',
           () => {
             activeIndex = current()
-            visibleDots().forEach((dot, index) =>
+            visibleDots().forEach((dot, index) => {
               dot.setAttribute('aria-current', String(index === activeIndex))
-            )
+              // One Tab stop: the dot of the photo on screen (arrows move).
+              if (keyboard) dot.tabIndex = index === activeIndex ? 0 : -1
+            })
             window.clearTimeout(settleTimer)
             settleTimer = window.setTimeout(settle, 120)
           },
           { passive: true, signal }
         )
         photos.addEventListener('scrollend', settle, { signal })
-        photos.addEventListener(
+        // On a dot, the arrow keys show the previous or next photo and keep
+        // the focus on its dot.
+        controls.addEventListener(
           'keydown',
           (event) => {
-            if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-              event.preventDefault()
-              moveTo(current() + (event.key === 'ArrowRight' ? 1 : -1))
-              updateTimer()
-            }
+            if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+            event.preventDefault()
+            const next = current() + (event.key === 'ArrowRight' ? 1 : -1)
+            moveTo(next)
+            visibleDots()[wrap(next)]?.focus()
+            updateTimer()
           },
           { signal }
         )
@@ -423,7 +431,7 @@ const slides = await Promise.all(
     cursor: default;
   }
 
-  .photos[tabindex] {
+  .photos.draggable {
     cursor: grab;
   }
 
@@ -532,8 +540,7 @@ const slides = await Promise.all(
     opacity: 1;
   }
 
-  button:focus-visible,
-  .photos:focus-visible {
+  button:focus-visible {
     outline: 3px solid var(--color-primary);
     outline-offset: 3px;
   }
