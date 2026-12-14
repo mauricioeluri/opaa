@@ -67,7 +67,7 @@ const description = post.body.replace(/\s+/g, ' ').trim().slice(0, 160)
 
 <style>
   main {
-    max-width: 1040px;
+    max-width: min(1040px, var(--column-width, 1040px));
     margin-inline: auto;
     padding: 80px 24px 64px;
   }

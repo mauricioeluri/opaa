@@ -1,5 +1,7 @@
 export const site = {
   name: 'OPAA Alegrete',
+  /** Shown next to the logo: OPAA already stands for "…do Alegrete". */
+  shortName: 'OPAA',
   institution: 'Organização de Proteção Animal do Alegrete – ONG OPAA',
   cnpj: '10.825.728/0001-06',
   email: 'alegreteongopaa@gmail.com',

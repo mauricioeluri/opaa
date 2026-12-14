@@ -44,7 +44,7 @@ const contactUrl = getWhatsAppUrl(
 
 <style>
   .neutering {
-    max-width: 1120px;
+    max-width: min(1120px, var(--column-width, 1120px));
     margin-inline: auto;
     padding: 0 24px var(--section-gap);
   }
@@ -88,7 +88,7 @@ const contactUrl = getWhatsAppUrl(
     color: var(--color-primary-hover);
   }
 
-  @media (max-width: 50rem) {
+  @media (max-width: 47.999rem) {
     .callout {
       grid-template-columns: 40px minmax(0, 1fr);
       gap: 16px;

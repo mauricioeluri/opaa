@@ -38,7 +38,7 @@ const socialLinks = getSocialLinks(site.facebook, site.instagram).map(
             loading="lazy"
           />
           <span class="brand-copy">
-            <span>{site.name}</span>
+            <span>{site.shortName}</span>
             <span class="tagline">Desde 2009, {site.slogan.toLowerCase()}</span>
           </span>
         </div>
@@ -98,7 +98,7 @@ const socialLinks = getSocialLinks(site.facebook, site.instagram).map(
 
     <div class="bottom">
       <p class="legal">
-        <small>© {new Date().getFullYear()} OPAA Alegrete</small>
+        <small>© {new Date().getFullYear()} {site.shortName}</small>
         <span aria-hidden="true">·</span>
         <a
           href="/docs/opaa-brand-kit.pdf"
@@ -137,7 +137,7 @@ const socialLinks = getSocialLinks(site.facebook, site.instagram).map(
   }
 
   .container {
-    max-width: 1120px;
+    max-width: min(1120px, var(--column-width, 1120px));
     margin-inline: auto;
     padding: 48px 24px 20px;
   }
@@ -307,7 +307,7 @@ const socialLinks = getSocialLinks(site.facebook, site.instagram).map(
     opacity: 1;
   }
 
-  @media (max-width: 55rem) {
+  @media (max-width: 47.999rem) {
     .columns {
       grid-template-columns: minmax(0, 1fr);
       gap: 28px;

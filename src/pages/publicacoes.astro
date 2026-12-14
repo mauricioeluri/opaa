@@ -172,7 +172,7 @@ const categories = [...new Set(posts.map((post) => post.category))]
 
 <style>
   main {
-    max-width: 1120px;
+    max-width: min(1120px, var(--column-width, 1120px));
     margin-inline: auto;
     padding: 80px 24px 64px;
   }

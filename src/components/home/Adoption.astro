@@ -127,7 +127,7 @@ function tagsOf(animal: Animal) {
   }
 
   .inner {
-    max-width: 1120px;
+    max-width: min(1120px, calc(var(--column-width, 1120px) + 48px));
     margin-inline: auto;
     padding-inline: 24px;
   }
@@ -360,7 +360,7 @@ function tagsOf(animal: Animal) {
     }
   }
 
-  @media (max-width: 40rem) {
+  @media (max-width: 35rem) {
     header {
       padding-inline: 16px;
     }

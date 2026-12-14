@@ -4,6 +4,8 @@
 
 :root {
   --section-gap: clamp(48px, 6vw, 72px);
+  /* Page columns cap their width with it (see the media query below). */
+  --column-width: 100vw;
   --color-primary: #176b42;
   --color-primary-hover: #105333;
   --color-soft: #edf4ee;
@@ -81,4 +83,12 @@ h3 {
 .heading-link:hover,
 .heading-link:focus-visible {
   text-decoration: underline;
+}
+
+/* Between phone and tablet the phone layout is kept, as a centered column of
+   phone width, instead of stretching it to the whole screen. */
+@media (min-width: 35.001rem) and (max-width: 47.999rem) {
+  :root {
+    --column-width: 560px;
+  }
 }

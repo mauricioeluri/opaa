@@ -79,7 +79,7 @@ const { notices, showAll = false } = Astro.props
 
 <style>
   .notices {
-    max-width: 1120px;
+    max-width: min(1120px, var(--column-width, 1120px));
     margin-inline: auto;
     padding: 0 24px var(--section-gap);
   }

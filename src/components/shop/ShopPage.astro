@@ -54,7 +54,7 @@ const { products, product } = Astro.props
 
 <style>
   main {
-    max-width: 1120px;
+    max-width: min(1120px, var(--column-width, 1120px));
     margin-inline: auto;
     padding: 80px 24px 64px;
   }

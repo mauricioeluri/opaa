@@ -32,7 +32,7 @@ import { Heart } from '@lucide/astro'
     grid-template-columns: 2fr 1fr;
     align-items: center;
     gap: 32px;
-    max-width: 1120px;
+    max-width: min(1120px, var(--column-width, 1120px));
     box-sizing: border-box;
     margin-inline: auto;
     padding: 28px 32px;
@@ -64,13 +64,18 @@ import { Heart } from '@lucide/astro'
     }
   }
 
+  @media (max-width: 47.999rem) {
+    .card {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
   @media (max-width: 35rem) {
     .donation {
       padding: 16px 16px 24px;
     }
 
     .card {
-      grid-template-columns: minmax(0, 1fr);
       padding: 24px 20px;
     }
   }
