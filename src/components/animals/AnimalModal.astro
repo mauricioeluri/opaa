@@ -250,8 +250,10 @@ const details = [
     width: 100%;
   }
 
-  /* Big photo on wide screens: up to most of the screen height. */
-  .gallery :global(.slider-animal .photos) {
+  /* Big photo on wide screens: up to most of the screen height. The extra
+     .animal-modal outweighs the slider's own 320px cap whatever the order
+     of the bundled styles. */
+  .animal-modal .gallery :global(.slider-animal .photos) {
     height: clamp(300px, calc(100dvh - 260px), 640px);
     max-height: none;
     aspect-ratio: auto;
@@ -312,7 +314,7 @@ const details = [
       padding-top: max(16px, env(safe-area-inset-top));
     }
 
-    .gallery :global(.slider-animal .photos) {
+    .animal-modal .gallery :global(.slider-animal .photos) {
       height: clamp(240px, 46dvh, 380px);
     }
   }
