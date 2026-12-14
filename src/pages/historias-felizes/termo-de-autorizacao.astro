@@ -1,0 +1,96 @@
+---
+import { site } from '../../config/site'
+import SiteLayout from '../../layouts/SiteLayout.astro'
+---
+
+<SiteLayout
+  title={`Termo de uso das histórias felizes | ${site.name}`}
+  description="Termo de autorização de uso de imagem, texto e dados para quem envia uma história feliz pelo site da OPAA Alegrete."
+  noindex
+>
+  <main id="conteudo" tabindex="-1">
+    <h1>Termo de autorização de uso de imagem, texto e dados</h1>
+
+    <p>
+      Ao enviar uma história pelo formulário de histórias felizes do site, você
+      declara e concorda com o que segue.
+    </p>
+
+    <p>
+      1. Você é autor(a) das fotos e do texto enviados ou tem autorização de
+      quem os produziu para enviá-los.
+    </p>
+
+    <p>
+      2. As pessoas que aparecem nas fotos concordam com o uso da própria
+      imagem. Havendo crianças ou adolescentes, você é seu responsável legal ou
+      tem a autorização de quem é.
+    </p>
+
+    <p>
+      3. Você autoriza a {site.institution}, de forma gratuita, por prazo
+      indeterminado e sem fins comerciais, a publicar o texto, as fotos e o
+      nome do animal no seu site, na página de histórias felizes, podendo
+      resumir o texto e ajustar o enquadramento das fotos, sem alterar o seu
+      sentido. Enviar não garante a publicação.
+    </p>
+
+    <p>
+      4. A publicação no site pode aparecer em imagens da própria página (como
+      capturas de tela) usadas pela OPAA para divulgar o site. Qualquer outro
+      uso, como uma postagem própria nas redes sociais, depende de contato
+      prévio da OPAA com você e de nova autorização.
+    </p>
+
+    <p>
+      5. Seu nome e seu contato não são publicados.
+    </p>
+
+    <p>
+      6. A OPAA guarda, em servidor privado e protegido, os dados do envio:
+      nome, contato, nome do animal, texto, fotos, data e hora do envio e
+      dados da conexão (endereço IP, a localização aproximada e o provedor de
+      internet que vêm dele, navegador, aparelho e idioma). Esses dados servem para registrar esta
+      autorização, falar com você sobre a história e evitar abusos, e ficam
+      guardados pelo tempo necessário a essas finalidades.
+    </p>
+
+    <p>
+      7. Você pode, a qualquer momento, pedir a retirada da publicação e o
+      acesso, a correção ou a exclusão dos seus dados pelo e-mail{' '}
+      <a href={`mailto:${site.email}`}>{site.email}</a> ou pelo formulário{' '}
+      <a href="/sobre-o-site/">Fale sobre o site</a>.
+    </p>
+
+    <p>
+      Fundamentos: art. 5º, X, da Constituição Federal; art. 20 do Código
+      Civil; Lei nº 9.610/1998 (direitos autorais); art. 17 do Estatuto da
+      Criança e do Adolescente (Lei nº 8.069/1990); Lei nº 13.709/2018 (Lei
+      Geral de Proteção de Dados), art. 7º, I e IX.
+    </p>
+  </main>
+</SiteLayout>
+
+<style>
+  main {
+    max-width: 72ch;
+    margin-inline: auto;
+    padding: 64px 24px;
+  }
+
+  h1 {
+    margin: 0 0 24px;
+    font-family: inherit;
+    font-size: 22px;
+  }
+
+  p {
+    margin: 0 0 16px;
+  }
+
+  @media (max-width: 47.999rem) {
+    main {
+      padding: 32px 16px 48px;
+    }
+  }
+</style>

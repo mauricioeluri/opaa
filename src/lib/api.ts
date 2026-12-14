@@ -338,3 +338,91 @@ export function createContentSource(): ContentSource {
     },
   }
 }
+
+/** What the visitor sees after sending a form: sent, or why it was not. */
+export type SendMessageResult = { ok: true } | { ok: false; message: string }
+
+const SEND_TIMEOUT_MS = 30_000
+const SEND_FAILED =
+  'Não conseguimos enviar agora. Tente de novo em alguns minutos.'
+
+/**
+ * What the site knows about the connection of who sends a message: the IP,
+ * the browser, the language and, on Cloudflare, where the connection comes
+ * from (approximate, by the IP) and its network.
+ */
+export interface VisitorInfo {
+  ip?: string
+  userAgent?: string
+  language?: string
+  city?: string
+  region?: string
+  country?: string
+  network?: string
+  latitude?: string
+  longitude?: string
+}
+
+const VISITOR_HEADERS: [keyof VisitorInfo, string][] = [
+  ['ip', 'X-Visitor-IP'],
+  ['userAgent', 'X-Visitor-User-Agent'],
+  ['language', 'X-Visitor-Language'],
+  ['city', 'X-Visitor-City'],
+  ['region', 'X-Visitor-Region'],
+  ['country', 'X-Visitor-Country'],
+  ['network', 'X-Visitor-Network'],
+  ['latitude', 'X-Visitor-Latitude'],
+  ['longitude', 'X-Visitor-Longitude'],
+]
+
+/**
+ * Sends what a visitor wrote (a happy story, a comment about the site) to the
+ * NGO's inbox in the Todapata panel: `POST /api/v1/messages`, multipart. The
+ * visitor's connection data goes along in `X-Visitor-*` headers: Todapata
+ * keeps it as the record of the sending (the forms' term and notes say so)
+ * and limits by the IP how many messages one person sends in a row.
+ */
+export async function sendMessage(
+  body: FormData,
+  visitor: VisitorInfo = {}
+): Promise<SendMessageResult> {
+  const base = TODAPATA_API_URL?.replace(/\/+$/, '')
+  if (!base || !TODAPATA_API_KEY) {
+    console.error('Defina TODAPATA_API_URL e TODAPATA_API_KEY para enviar mensagens.')
+    return { ok: false, message: SEND_FAILED }
+  }
+
+  const headers: Record<string, string> = {
+    Authorization: `Bearer ${TODAPATA_API_KEY}`,
+    Accept: 'application/json',
+  }
+  for (const [key, header] of VISITOR_HEADERS) {
+    const value = visitor[key]?.trim()
+    // Encoded: a city name may not fit an HTTP header as it is.
+    if (value) headers[header] = encodeURIComponent(value.slice(0, 500))
+  }
+
+  try {
+    const response = await fetch(`${base}/api/v1/messages`, {
+      method: 'POST',
+      headers,
+      body,
+      signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
+    })
+    if (response.ok) return { ok: true }
+
+    // 400, 413 and 429 explain what to fix (in Portuguese, from the API).
+    if ([400, 413, 429].includes(response.status)) {
+      const error = (await response.json().catch(() => null)) as {
+        error?: { message?: string }
+      } | null
+      if (error?.error?.message) return { ok: false, message: error.error.message }
+    }
+
+    console.error(describeStatus('/messages', response.status))
+  } catch (error) {
+    console.error(`Não foi possível enviar a mensagem à Todapata em ${base}.`, error)
+  }
+
+  return { ok: false, message: SEND_FAILED }
+}

@@ -107,6 +107,8 @@ const socialLinks = getSocialLinks(site.facebook, site.instagram).map(
         >
           Kit de marca
         </a>
+        <span aria-hidden="true">·</span>
+        <a href="/sobre-o-site/">Fale sobre o site</a>
       </p>
       <a
         class="made-by"
@@ -266,8 +268,10 @@ const socialLinks = getSocialLinks(site.facebook, site.instagram).map(
 
   .legal {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
+    justify-content: center;
+    gap: 4px 10px;
     margin: 0;
     font-size: inherit;
   }

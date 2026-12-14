@@ -1,0 +1,37 @@
+---
+import { Heart } from '@lucide/astro'
+import MessageForm from '../../components/MessageForm.astro'
+import PageHeader from '../../components/PageHeader.astro'
+import { site } from '../../config/site'
+import SiteLayout from '../../layouts/SiteLayout.astro'
+---
+
+<SiteLayout
+  title={`Conte a sua história | ${site.name}`}
+  description="Adotou um animal da OPAA Alegrete? Envie uma foto de antes, uma de hoje e conte como ele está. A sua história pode aparecer no site!"
+  noindex
+>
+  <main id="conteudo" tabindex="-1">
+    <PageHeader
+      label="Histórias felizes"
+      title="Conte a sua história"
+      description="Adotou um animal da OPAA? Mande uma foto de antes, uma de hoje e conte como ele está. A equipe lê tudo e escolhe as histórias que vão para o site."
+      icon={Heart}
+    />
+    <MessageForm kind="story" />
+  </main>
+</SiteLayout>
+
+<style>
+  main {
+    max-width: min(1040px, var(--column-width, 1040px));
+    margin-inline: auto;
+    padding: 80px 24px 64px;
+  }
+
+  @media (max-width: 47.999rem) {
+    main {
+      padding: 32px 16px 48px;
+    }
+  }
+</style>

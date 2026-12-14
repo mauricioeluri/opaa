@@ -1,0 +1,634 @@
+---
+import { CircleCheck, ImagePlus, Send } from '@lucide/astro'
+
+/** The two photos of a story, as the site publishes them side by side. */
+const storyPhotos = [
+  {
+    name: 'beforePhoto',
+    label: 'Foto de antes',
+    optional: true,
+    hint: 'Do resgate ou da adoção. Se não tiver, tudo bem.',
+  },
+  {
+    name: 'afterPhoto',
+    label: 'Foto de hoje',
+    optional: false,
+    hint: 'Como ele está agora, no novo lar.',
+  },
+]
+
+// A message about the site may bring images: a print of a bug, the photo to
+// remove. Up to two, like the two photo columns of a message.
+const siteImages = [
+  { name: 'attachment1', label: 'Imagem 1' },
+  { name: 'attachment2', label: 'Imagem 2' },
+]
+
+interface Props {
+  kind: 'story' | 'site'
+}
+
+const { kind } = Astro.props
+const isStory = kind === 'story'
+// Without JavaScript the endpoint sends the visitor back here with the result.
+const sent = Astro.url.searchParams.get('enviado') === '1'
+const error = Astro.url.searchParams.get('erro') ?? ''
+---
+
+<div class="message-form" data-message-form>
+  <div class="sent" role="status" tabindex="-1" hidden={!sent}>
+    <CircleCheck size={40} stroke-width={1.75} aria-hidden="true" />
+    <h2>{isStory ? 'História recebida!' : 'Mensagem recebida!'}</h2>
+    <p>
+      {
+        isStory
+          ? 'Obrigado por compartilhar. A equipe da OPAA vai ler com carinho e pode publicar a sua história aqui no site, na página de histórias felizes.'
+          : 'Obrigado por escrever. A equipe da OPAA vai ler a sua mensagem e responder pelo contato que você deixou.'
+      }
+    </p>
+    <a class="again" href={Astro.url.pathname}>
+      {isStory ? 'Enviar outra história' : 'Enviar outra mensagem'}
+    </a>
+  </div>
+
+  <form
+    method="post"
+    action="/mensagens"
+    enctype="multipart/form-data"
+    data-astro-reload
+    hidden={sent}
+  >
+    <input type="hidden" name="kind" value={kind} />
+
+    {
+      isStory ? (
+        <>
+          <div class="row">
+            <label>
+              <span class="label">Seu nome</span>
+              <input name="name" required maxlength="80" autocomplete="name" />
+            </label>
+            <label>
+              <span class="label">Nome do animal</span>
+              <input
+                name="animalName"
+                required
+                maxlength="60"
+                autocomplete="off"
+              />
+            </label>
+          </div>
+          <fieldset class="photos">
+            <legend class="hidden-legend">Fotos</legend>
+            <div class="row">
+              {storyPhotos.map((photo) => (
+                <div class="field">
+                  <span class="label" id={`${photo.name}-label`}>
+                    {photo.label}{' '}
+                    {photo.optional && <span class="optional">(opcional)</span>}
+                  </span>
+                  <span class="hint" id={`${photo.name}-hint`}>
+                    {photo.hint}
+                  </span>
+                  <label class="photo-picker">
+                    <img alt="" data-preview hidden />
+                    <span class="picker-label" data-picker-label>
+                      <ImagePlus size={22} aria-hidden="true" />
+                      <span>Escolher foto</span>
+                    </span>
+                    <input
+                      type="file"
+                      name={photo.name}
+                      accept="image/*"
+                      required={!photo.optional}
+                      aria-labelledby={`${photo.name}-label`}
+                      aria-describedby={`${photo.name}-hint`}
+                    />
+                  </label>
+                </div>
+              ))}
+            </div>
+          </fieldset>
+          <label>
+            <span class="label">Conte a história</span>
+            <span class="hint" id="story-body-hint">
+              Este texto pode ir para o site junto com as fotos. Em poucas
+              linhas, conte como ele chegou até você, como está hoje e o que
+              mudou na vida de vocês.
+            </span>
+            <textarea
+              name="body"
+              required
+              maxlength="2000"
+              rows="6"
+              placeholder="Ex.: Adotamos a Mel em março, bem magrinha e assustada. Hoje ela é a dona do sofá, adora passear na praça e dorme agarrada com as crianças."
+              aria-describedby="story-body-hint"
+            />
+          </label>
+          <label>
+            <span class="label">Contato</span>
+            <span class="hint" id="story-contact-hint">
+              E-mail ou WhatsApp. Não é publicado: serve só para a OPAA falar
+              com você sobre esta história.
+            </span>
+            <input
+              name="contact"
+              required
+              maxlength="120"
+              autocomplete="email"
+              aria-describedby="story-contact-hint"
+            />
+          </label>
+          <label class="consent">
+            <input type="checkbox" name="acceptsTerms" value="true" required />
+            <span>
+              Li e aceito o{' '}
+              <a href="/historias-felizes/termo-de-autorizacao/" target="_blank" rel="noopener">
+                termo de autorização de uso de imagem, texto e dados
+              </a>
+              .
+            </span>
+          </label>
+        </>
+      ) : (
+        <>
+          <label>
+            <span class="label">Mensagem</span>
+            <span class="hint" id="site-body-hint">
+              Se for um erro, conte em que página estava e o que tentou fazer.
+              Se for um pedido de remoção, diga qual foto ou página.
+            </span>
+            <textarea
+              name="body"
+              required
+              maxlength="3000"
+              rows="7"
+              aria-describedby="site-body-hint"
+            />
+          </label>
+          <fieldset class="photos">
+            <legend class="label">
+              Imagens <span class="optional">(opcional)</span>
+            </legend>
+            <p class="hint">
+              Até duas: um print do erro ou a foto que você quer remover, por
+              exemplo.
+            </p>
+            <div class="row">
+              {siteImages.map((image) => (
+                <div class="field">
+                  <span class="label" id={`${image.name}-label`}>
+                    {image.label}
+                  </span>
+                  <label class="photo-picker">
+                    <img alt="" data-preview hidden />
+                    <span class="picker-label" data-picker-label>
+                      <ImagePlus size={22} aria-hidden="true" />
+                      <span>Escolher imagem</span>
+                    </span>
+                    <input
+                      type="file"
+                      name={image.name}
+                      accept="image/*"
+                      aria-labelledby={`${image.name}-label`}
+                    />
+                  </label>
+                </div>
+              ))}
+            </div>
+          </fieldset>
+          <div class="row">
+            <label>
+              <span class="label">Seu nome</span>
+              <input name="name" required maxlength="80" autocomplete="name" />
+            </label>
+            <label>
+              <span class="label">Contato</span>
+              <input
+                name="contact"
+                required
+                maxlength="120"
+                autocomplete="email"
+                placeholder="E-mail ou WhatsApp, para a resposta"
+              />
+            </label>
+          </div>
+        </>
+      )
+    }
+
+    <div class="trap" aria-hidden="true">
+      <label>
+        Não preencha este campo
+        <input name="site" tabindex="-1" autocomplete="off" />
+      </label>
+    </div>
+
+    <p class="error" role="alert" data-error>{error}</p>
+
+    <div class="actions">
+      <button type="submit" class="button">
+        <Send size={18} aria-hidden="true" />
+        <span data-submit-label>{isStory ? 'Enviar história' : 'Enviar mensagem'}</span>
+      </button>
+      {
+        !isStory && (
+          <p class="privacy">
+            Seus dados e os da conexão (como IP, navegador e cidade aproximada)
+            ficam guardados só para a OPAA ler e responder esta mensagem e
+            evitar abusos.
+          </p>
+        )
+      }
+    </div>
+  </form>
+</div>
+
+<script>
+  import { onPageLoad } from '../lib/page-lifecycle'
+
+  /** Longest side sent: the panel keeps photos at this size anyway. */
+  const MAX_SIDE = 1600
+
+  /** A phone photo of several MB becomes a light JPEG (and a HEIC a JPEG). */
+  async function shrink(file: File, name: string): Promise<File> {
+    try {
+      const bitmap = await createImageBitmap(file, {
+        imageOrientation: 'from-image',
+      })
+      const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height))
+      const canvas = document.createElement('canvas')
+      canvas.width = Math.round(bitmap.width * scale)
+      canvas.height = Math.round(bitmap.height * scale)
+      canvas.getContext('2d')?.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+      bitmap.close()
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, 'image/jpeg', 0.85)
+      )
+      return blob
+        ? new File([blob], `${name}.jpg`, { type: 'image/jpeg' })
+        : file
+    } catch {
+      // Not decodable here: send it as it is and let the server answer.
+      return file
+    }
+  }
+
+  onPageLoad(() => {
+    const cleanups: (() => void)[] = []
+
+    document
+      .querySelectorAll<HTMLElement>('[data-message-form]')
+      .forEach((root) => {
+        const form = root.querySelector('form')
+        const sent = root.querySelector<HTMLElement>('.sent')
+        const error = root.querySelector<HTMLElement>('[data-error]')
+        const submit = form?.querySelector<HTMLButtonElement>('[type="submit"]')
+        const submitLabel = form?.querySelector<HTMLElement>('[data-submit-label]')
+        const pickers = Array.from(
+          form?.querySelectorAll<HTMLInputElement>('input[type="file"]') ?? []
+        )
+        if (!form || !sent || !error || !submit || !submitLabel) return
+
+        const controller = new AbortController()
+        const { signal } = controller
+        const urls: string[] = []
+        const idleLabel = submitLabel.textContent ?? ''
+
+        // Each picker shows the chosen photo in its own frame.
+        pickers.forEach((input) => {
+          const picker = input.closest('.photo-picker')
+          const preview = picker?.querySelector<HTMLImageElement>('[data-preview]')
+          const label = picker?.querySelector<HTMLElement>('[data-picker-label] span')
+          if (!picker || !preview || !label) return
+
+          input.addEventListener(
+            'change',
+            () => {
+              const file = input.files?.[0]
+              if (preview.src) URL.revokeObjectURL(preview.src)
+              preview.hidden = !file
+              picker.classList.toggle('chosen', !!file)
+              const noun = input.name.startsWith('attachment') ? 'imagem' : 'foto'
+              label.textContent = file ? `Trocar ${noun}` : `Escolher ${noun}`
+              if (!file) return preview.removeAttribute('src')
+              const url = URL.createObjectURL(file)
+              urls.push(url)
+              preview.src = url
+            },
+            { signal }
+          )
+        })
+
+        form.addEventListener(
+          'submit',
+          async (event) => {
+            event.preventDefault()
+            error.textContent = ''
+            submit.disabled = true
+            submitLabel.textContent = 'Enviando…'
+
+            try {
+              const body = new FormData(form)
+              for (const input of pickers) {
+                const file = input.files?.[0]
+                body.delete(input.name)
+                if (file) body.set(input.name, await shrink(file, input.name))
+              }
+
+              const response = await fetch(form.action, {
+                method: 'POST',
+                body,
+                headers: { Accept: 'application/json' },
+              })
+              const result = (await response.json().catch(() => null)) as {
+                ok: boolean
+                message?: string
+              } | null
+
+              if (!result?.ok) {
+                error.textContent =
+                  result?.message ??
+                  'Não conseguimos enviar agora. Tente de novo em alguns minutos.'
+                return
+              }
+
+              form.hidden = true
+              sent.hidden = false
+              sent.focus()
+            } catch {
+              error.textContent =
+                'Sem conexão. Confira a internet e tente de novo.'
+            } finally {
+              submit.disabled = false
+              submitLabel.textContent = idleLabel
+            }
+          },
+          { signal }
+        )
+
+        cleanups.push(() => {
+          controller.abort()
+          urls.forEach((url) => URL.revokeObjectURL(url))
+        })
+      })
+
+    return () => cleanups.forEach((cleanup) => cleanup())
+  })
+</script>
+
+<style>
+  form:not([hidden]),
+  .sent:not([hidden]) {
+    display: grid;
+    gap: 20px;
+    padding: 28px;
+    border: 1px solid var(--color-border);
+    border-radius: 20px;
+    background: var(--color-surface);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  label,
+  .field {
+    display: grid;
+    gap: 6px;
+  }
+
+  .label {
+    font-weight: 700;
+  }
+
+  .optional,
+  .hint,
+  .privacy {
+    color: var(--color-muted);
+    font-size: 14px;
+    font-weight: 400;
+  }
+
+  .hint {
+    margin-top: -4px;
+    line-height: 1.4;
+  }
+
+  input:not([type='checkbox'], [type='file']),
+  textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-size: 16px;
+  }
+
+  textarea {
+    resize: vertical;
+    line-height: 1.5;
+  }
+
+  input:focus-visible,
+  textarea:focus-visible,
+  .photo-picker:focus-within {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  .photos {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .photos legend {
+    margin-bottom: 4px;
+    padding: 0;
+  }
+
+  /* The two labels already say what each photo is; screen readers still
+     hear the group's name. */
+  .hidden-legend {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .photos .hint {
+    margin: 0;
+  }
+
+  /* Hints of different lengths: the two frames still line up. */
+  .photos .field {
+    grid-template-rows: auto 1fr auto;
+    align-items: start;
+  }
+
+  .photo-picker {
+    position: relative;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    place-items: center;
+    height: clamp(180px, 24vw, 260px);
+    border: 2px dashed var(--color-border);
+    border-radius: 14px;
+    background: var(--color-soft);
+    color: var(--color-primary);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .photo-picker:hover {
+    border-color: var(--color-primary);
+  }
+
+  /* The whole photo, uncropped, as the site shows it; the button below it. */
+  .photo-picker.chosen {
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 6px;
+    padding: 8px;
+    border-style: solid;
+  }
+
+  .photo-picker img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    border-radius: 8px;
+    object-fit: contain;
+  }
+
+  .picker-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 999px;
+  }
+
+  .chosen .picker-label {
+    padding: 2px 10px;
+    font-size: 14px;
+  }
+
+  /* Covers the picker, so a tap anywhere opens the files (and keeps the
+     browser's "required" message working). */
+  .photo-picker input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .consent {
+    grid-template-columns: auto 1fr;
+    align-items: start;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: var(--color-soft);
+    line-height: 1.45;
+    cursor: pointer;
+  }
+
+  .consent input {
+    width: 20px;
+    height: 20px;
+    margin: 2px 0 0;
+    accent-color: var(--color-primary);
+  }
+
+  .trap {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .error:empty {
+    display: none;
+  }
+
+  .error {
+    margin: 0;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: #fdecea;
+    color: #a12a1b;
+    font-weight: 700;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+  }
+
+  .actions .button:disabled {
+    opacity: 0.7;
+    cursor: progress;
+  }
+
+  .privacy {
+    margin: 0;
+  }
+
+  .sent {
+    justify-items: start;
+    gap: 12px;
+  }
+
+  .sent :global(svg) {
+    color: var(--color-primary);
+  }
+
+  .sent h2 {
+    margin: 0;
+    color: var(--color-primary);
+    font-size: 28px;
+  }
+
+  .sent p {
+    margin: 0;
+  }
+
+  .again {
+    color: var(--color-primary);
+    font-weight: 700;
+    text-underline-offset: 4px;
+  }
+
+  @media (max-width: 35rem) {
+    form:not([hidden]),
+    .sent:not([hidden]) {
+      padding: 20px 16px;
+    }
+
+    .row {
+      grid-template-columns: 1fr;
+    }
+
+    /* The two photos stay side by side, as on the site. */
+    .photos .row {
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+  }
+</style>
