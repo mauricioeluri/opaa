@@ -25,30 +25,45 @@ const siteImages = [
 ]
 
 interface Props {
-  kind: 'story' | 'site'
+  kind: 'story' | 'site' | 'adoption'
+  /** Adoptions: the animal (its public id, and its name when it has one). */
+  animal?: { id: string; name: string | null }
 }
 
-const { kind } = Astro.props
+const { kind, animal } = Astro.props
 const isStory = kind === 'story'
+const isAdoption = kind === 'adoption'
 // Without JavaScript the endpoint sends the visitor back here with the result.
-const sent = Astro.url.searchParams.get('enviado') === '1'
-const error = Astro.url.searchParams.get('erro') ?? ''
+// Every animal's modal is on the page: only the one of the address answers.
+const isThisPage =
+  !isAdoption ||
+  Astro.url.pathname.replace(/\/?$/, '/') === `/animais/${animal?.id}/`
+const sent = isThisPage && Astro.url.searchParams.get('enviado') === '1'
+const error = (isThisPage && Astro.url.searchParams.get('erro')) || ''
 ---
 
-<div class="message-form" data-message-form>
+<div class:list={['message-form', { compact: isAdoption }]} data-message-form>
   <div class="sent" role="status" tabindex="-1" hidden={!sent}>
     <CircleCheck size={40} stroke-width={1.75} aria-hidden="true" />
-    <h2>{isStory ? 'História recebida!' : 'Mensagem recebida!'}</h2>
+    <h2>
+      {isStory ? 'História recebida!' : isAdoption ? 'Pedido enviado!' : 'Mensagem recebida!'}
+    </h2>
     <p>
       {
         isStory
           ? 'Obrigado por compartilhar. A equipe da OPAA vai ler com carinho e pode publicar a sua história aqui no site, na página de histórias felizes.'
-          : 'Obrigado por escrever. A equipe da OPAA vai ler a sua mensagem e responder pelo contato que você deixou.'
+          : isAdoption
+            ? `Obrigado pelo interesse em adotar${animal?.name ? ` ${animal.name}` : ''}. A equipe da OPAA vai entrar em contato pelo contato que você deixou para conversar sobre a adoção.`
+            : 'Obrigado por escrever. A equipe da OPAA vai ler a sua mensagem e responder pelo contato que você deixou.'
       }
     </p>
-    <a class="again" href={Astro.url.pathname}>
-      {isStory ? 'Enviar outra história' : 'Enviar outra mensagem'}
-    </a>
+    {
+      !isAdoption && (
+        <a class="again" href={Astro.url.pathname}>
+          {isStory ? 'Enviar outra história' : 'Enviar outra mensagem'}
+        </a>
+      )
+    }
   </div>
 
   <form
@@ -61,7 +76,27 @@ const error = Astro.url.searchParams.get('erro') ?? ''
     <input type="hidden" name="kind" value={kind} />
 
     {
-      isStory ? (
+      isAdoption ? (
+        <>
+          <input type="hidden" name="animalId" value={animal?.id} />
+          <div class="row">
+            <label>
+              <span class="label">Seu nome</span>
+              <input name="name" required maxlength="80" autocomplete="name" />
+            </label>
+            <label>
+              <span class="label">Contato</span>
+              <input
+                name="contact"
+                required
+                maxlength="120"
+                autocomplete="tel"
+                placeholder="WhatsApp ou e-mail"
+              />
+            </label>
+          </div>
+        </>
+      ) : isStory ? (
         <>
           <div class="row">
             <label>
@@ -229,14 +264,16 @@ const error = Astro.url.searchParams.get('erro') ?? ''
     <div class="actions">
       <button type="submit" class="button">
         <Send size={18} aria-hidden="true" />
-        <span data-submit-label>{isStory ? 'Enviar história' : 'Enviar mensagem'}</span>
+        <span data-submit-label>
+          {isStory ? 'Enviar história' : isAdoption ? 'Quero adotar' : 'Enviar mensagem'}
+        </span>
       </button>
       {
         !isStory && (
           <p class="privacy">
-            Seus dados e os da conexão (como IP, navegador e cidade aproximada)
-            ficam guardados só para a OPAA ler e responder esta mensagem e
-            evitar abusos.
+            {isAdoption
+              ? 'Seus dados e os da conexão (como IP, navegador e cidade aproximada) ficam guardados só para a OPAA falar com você sobre a adoção e evitar abusos.'
+              : 'Seus dados e os da conexão (como IP, navegador e cidade aproximada) ficam guardados só para a OPAA ler e responder esta mensagem e evitar abusos.'}
           </p>
         )
       }
@@ -612,6 +649,22 @@ const error = Astro.url.searchParams.get('erro') ?? ''
     color: var(--color-primary);
     font-weight: 700;
     text-underline-offset: 4px;
+  }
+
+  /* Adoption: inside the animal's modal, beside the photos. */
+  .compact form:not([hidden]),
+  .compact .sent:not([hidden]) {
+    gap: 16px;
+    padding: 20px;
+  }
+
+  .compact .row {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .compact .sent h2 {
+    font-size: 22px;
   }
 
   @media (max-width: 35rem) {

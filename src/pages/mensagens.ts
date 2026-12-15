@@ -11,13 +11,24 @@ const FIELDS = {
     'acceptsTerms',
   ],
   site: ['name', 'contact', 'body'],
+  adoption: ['name', 'contact', 'animalId'],
 } as const
 
-/** Where each form lives (the page the visitor returns to without JavaScript). */
-const PAGES = {
-  story: '/historias-felizes/enviar/',
-  site: '/sobre-o-site/',
-} as const
+type Kind = keyof typeof FIELDS
+
+const isKind = (value: unknown): value is Kind =>
+  typeof value === 'string' && Object.hasOwn(FIELDS, value)
+
+/**
+ * Where each form lives (the page the visitor returns to without JavaScript).
+ * An adoption returns to its animal's page (the modal opens there).
+ */
+function pageOf(kind: Kind, form: FormData): string {
+  if (kind === 'story') return '/historias-felizes/enviar/'
+  if (kind === 'site') return '/sobre-o-site/'
+  const id = String(form.get('animalId') ?? '')
+  return /^[A-Za-z0-9_-]{1,32}$/.test(id) ? `/animais/${id}/` : '/animais/'
+}
 
 /**
  * Receives the site's forms and passes them on to the NGO's inbox in the
@@ -39,9 +50,7 @@ export const POST: APIRoute = async (context) => {
   }
 
   const kind = form.get('kind')
-  if (kind !== 'story' && kind !== 'site') {
-    return new Response(null, { status: 400 })
-  }
+  if (!isKind(kind)) return new Response(null, { status: 400 })
 
   const answer = (result: { ok: true } | { ok: false; message: string }) => {
     if (wantsJson) {
@@ -50,7 +59,7 @@ export const POST: APIRoute = async (context) => {
     const params = new URLSearchParams(
       result.ok ? { enviado: '1' } : { erro: result.message }
     )
-    return redirect(`${PAGES[kind]}?${params}`, 303)
+    return redirect(`${pageOf(kind, form)}?${params}`, 303)
   }
 
   // Hidden from people: only bots fill it in. Pretend it worked.
@@ -65,7 +74,9 @@ export const POST: APIRoute = async (context) => {
   const files =
     kind === 'story'
       ? ['afterPhoto', 'beforePhoto']
-      : ['attachment1', 'attachment2']
+      : kind === 'site'
+        ? ['attachment1', 'attachment2']
+        : []
   for (const field of files) {
     const photo = form.get(field)
     if (photo instanceof File && photo.size > 0) body.set(field, photo)

@@ -1,12 +1,10 @@
 ---
 import { ChevronDown, ChevronLeft, ChevronRight, X } from '@lucide/astro'
-import BrandIcon from '../BrandIcon.astro'
+import MessageForm from '../MessageForm.astro'
 import PhotoSlider from '../PhotoSlider.astro'
-import { site } from '../../config/site'
 import type { Animal } from '../../lib/api'
 import { getAnimalLabel } from '../../lib/animal-label'
 import { formatDate } from '../../lib/format-date'
-import { getWhatsAppUrl } from '../../lib/whatsapp'
 import '../../styles/list-modal.css'
 
 interface Props {
@@ -21,11 +19,6 @@ const { animal, index, total, previous, next } = Astro.props
 const label = getAnimalLabel(animal)
 const title = animal.name?.trim() || 'Ainda sem nome'
 const sex = animal.isMale ? 'Macho' : 'Fêmea'
-const animalUrl = new URL(
-  `/animais/${animal.public_id}/`,
-  Astro.site ?? Astro.url
-)
-const contactMessage = `Oi, pessoal! Me interessei por este animal. Podemos conversar sobre a adoção?\n\n${animalUrl.href}`
 const details = [
   { label: 'Sexo', value: sex },
   {
@@ -84,15 +77,19 @@ const details = [
         ))}
       </dl>
       <p class="description">{animal.description}</p>
-      <a
-        class="button"
-        href={getWhatsAppUrl(site.phone, contactMessage)}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        <BrandIcon src="/icons/whatsapp.svg" size={20} />
-        Falar com a OPAA pelo WhatsApp
-      </a>
+      <section class="adopt" aria-labelledby={`adopt-title-${animal.public_id}`}>
+        <h3 id={`adopt-title-${animal.public_id}`}>
+          Quer adotar {animal.name?.trim() || 'este animal'}?
+        </h3>
+        <p>
+          Deixe seu nome e um contato. A equipe da OPAA fala com você para
+          conversar sobre a adoção.
+        </p>
+        <MessageForm
+          kind="adoption"
+          animal={{ id: animal.public_id, name: animal.name?.trim() || null }}
+        />
+      </section>
       <noscript>
         <a href="/animais/">Ver todos os animais</a>
       </noscript>
@@ -298,12 +295,24 @@ const details = [
     white-space: pre-line;
   }
 
-  .button:not([hidden]) {
-    display: flex;
-    width: fit-content;
-    max-width: 100%;
+  /* The first step of an adoption: name and contact, and the NGO calls back. */
+  .adopt {
+    display: grid;
+    gap: 8px;
     margin-top: auto;
-    margin-inline: auto;
+    padding-top: 24px;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .adopt h3 {
+    margin: 0;
+    color: var(--color-primary);
+    font-size: 22px;
+  }
+
+  .adopt > p {
+    margin: 0 0 8px;
+    color: var(--color-muted);
   }
 
   @media (max-width: 47.999rem) {
