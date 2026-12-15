@@ -13,13 +13,6 @@ interface Props {
 
 const { animals, total = animals.length } = Astro.props
 const more = Math.max(0, total - animals.length)
-
-function tagsOf(animal: Animal) {
-  return [
-    animal.neutered ? (animal.isMale ? 'Castrado' : 'Castrada') : null,
-    animal.hasDisability ? 'Especial' : null,
-  ].filter((tag): tag is string => Boolean(tag))
-}
 ---
 
 {animals.length > 0 && (
@@ -53,11 +46,6 @@ function tagsOf(animal: Animal) {
               </span>
               <span class="caption">
                 <span class="name"><AnimalTitle animal={animal} /></span>
-                <span class="tags">
-                  {tagsOf(animal).map((tag) => (
-                    <span>{tag}</span>
-                  ))}
-                </span>
               </span>
             </a>
           </li>
