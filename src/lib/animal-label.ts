@@ -21,13 +21,18 @@ export function formatAnimalAge(
 type Labeled = Pick<Animal, 'name' | 'isMale' | 'age' | 'isAgeApproximate'>
 
 /**
- * Visible title: "Nome · 3 anos" (only the age when it has no name). The sex
- * comes after it as an icon (`AnimalTitle.astro`).
+ * Visible title: "Nome · 3 anos", or "Nome ~3 anos" when the age is an
+ * estimate (the "~" already separates them, and the card saves two
+ * characters); only the age when it has no name. The sex comes after it as an
+ * icon (`AnimalTitle.astro`).
  */
 export function getAnimalTitle(animal: Labeled) {
-  return [animal.name?.trim(), formatAnimalAge(animal)]
-    .filter(Boolean)
-    .join(' · ')
+  const name = animal.name?.trim()
+  const age = formatAnimalAge(animal)
+
+  if (!name || !age) return name || age || ''
+
+  return `${name}${animal.isAgeApproximate ? ' ' : ' · '}${age}`
 }
 
 /** The title in words, for alt texts and labels: "Nome · 3 anos · Fêmea". */

@@ -16,7 +16,7 @@ const more = Math.max(0, total - animals.length)
 
 function tagsOf(animal: Animal) {
   return [
-    animal.neutered ? 'Castrado' : null,
+    animal.neutered ? (animal.isMale ? 'Castrado' : 'Castrada') : null,
     animal.hasDisability ? 'Especial' : null,
   ].filter((tag): tag is string => Boolean(tag))
 }
