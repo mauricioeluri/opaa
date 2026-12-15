@@ -1,4 +1,4 @@
-import { TURNSTILE_SECRET_KEY } from 'astro:env/server'
+import { TURNSTILE_SECRET_KEY, TURNSTILE_SITE_KEY } from 'astro:env/server'
 
 const VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify'
 
@@ -6,15 +6,15 @@ const VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify'
 export const TURNSTILE_FIELD = 'cf-turnstile-response'
 
 /**
- * Checks with Cloudflare the token the widget gave the visitor. Without the
- * secret key (not configured) there is nothing to check and it passes. A
- * token works once and for a few minutes.
+ * Checks with Cloudflare the token the widget gave the visitor. Only with
+ * both keys: without the site key the forms show no widget, so asking for a
+ * token would refuse everyone. A token works once and for a few minutes.
  */
 export async function verifyTurnstile(
   token: FormDataEntryValue | null,
   ip?: string
 ): Promise<boolean> {
-  if (!TURNSTILE_SECRET_KEY) return true
+  if (!TURNSTILE_SECRET_KEY || !TURNSTILE_SITE_KEY) return true
   if (typeof token !== 'string' || !token) return false
 
   const body = new FormData()
