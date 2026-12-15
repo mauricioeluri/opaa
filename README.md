@@ -83,7 +83,7 @@ conversão usa meia-noite local. A interface exibe apenas a data.
 
 A home mostra até dois disponíveis ou oculta a seção quando não houver nenhum.
 `/animais/` lista todos, com filtros locais.
-Os cards mostram até duas fotos e quatro linhas de descrição; levam a
+Os cards mostram até quatro fotos e quatro linhas de descrição; levam a
 `/animais/public_id/`, que abre um modal com todas as fotos, texto completo e o formulário “Quer adotar?”: a pessoa deixa nome e contato, o pedido vai para a caixa de entrada da OPAA na Todapata e a equipe entra em contato.
 A mensagem inclui o link do animal.
 
