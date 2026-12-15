@@ -94,7 +94,7 @@ O formato é o que a API da Todapata entrega. Os tipos de cada registro (`Animal
 - Responsividade, HTML semântico, navegação por teclado, foco visível, links descritivos e textos alternativos relevantes.
 - Sem ponto final em títulos, chamadas curtas, slogans e botões; pontuação normal em parágrafos e descrições, e interrogação em perguntas. Não trocar os pontos removidos por exclamações; ao adaptar chamadas de mais de uma frase, reescrever preservando o sentido.
 - Preservar proporções das imagens e informar dimensões quando conhecidas. Usar `ContentImage.astro` para otimizar fotos locais, sem mover os originais nem ampliar além da resolução original.
-- Links para navegação e botões para ações. Sem links sem destino (exceção temporária: o crédito da Todapata, `#`), controles sem função ou mensagens de sucesso sem ação concluída.
+- Links para navegação e botões para ações. Sem links sem destino, controles sem função ou mensagens de sucesso sem ação concluída.
 - Nas listagens, usar `PageHeader.astro`: `label` na etiqueta pequena, `title` com chamada acolhedora e emocional, `description` explicando o conteúdo, sem repetir a mesma ideia nos três. Ícone por `icon` e ações pelo slot `actions`.
 - Centralizar textos compartilhados quando reutilizados, sem sistema de configuração nem editor para cada informação.
 
