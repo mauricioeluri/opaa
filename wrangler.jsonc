@@ -16,6 +16,7 @@
   // Cloudflare Turnstile on the forms: the site key (public) goes here as
   // TURNSTILE_SITE_KEY, the secret key in the secret TURNSTILE_SECRET_KEY.
   "vars": {
-    "TODAPATA_API_URL": "https://todapata.controll.net.br"
+    "TODAPATA_API_URL": "https://todapata.controll.net.br",
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAGxT1vDLXNEXlD8G"
   }
 }
