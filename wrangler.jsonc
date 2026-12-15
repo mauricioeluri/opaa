@@ -13,6 +13,8 @@
   // lives here, versioned; locally `.env` (or `.env.todapata-local`) wins.
   // The key, TODAPATA_API_KEY, is a Worker secret (Settings → Runtime
   // variables and secrets, or `wrangler secret put`): never put it here.
+  // Cloudflare Turnstile on the forms: the site key (public) goes here as
+  // TURNSTILE_SITE_KEY, the secret key in the secret TURNSTILE_SECRET_KEY.
   "vars": {
     "TODAPATA_API_URL": "https://todapata.controll.net.br"
   }

@@ -1,5 +1,6 @@
 ---
 import { CircleCheck, ImagePlus, Send } from '@lucide/astro'
+import { TURNSTILE_SITE_KEY } from 'astro:env/server'
 
 /** The two photos of a story, as the site publishes them side by side. */
 const storyPhotos = [
@@ -257,6 +258,21 @@ const error = Astro.url.searchParams.get('erro') ?? ''
       </label>
     </div>
 
+    {
+      TURNSTILE_SITE_KEY && (
+        <div class="turnstile">
+          {/* Cloudflare Turnstile: rendered by the script below. */}
+          <div data-turnstile={TURNSTILE_SITE_KEY} />
+          <noscript>
+            <p class="hint">
+              Para enviar, ative o JavaScript: ele é usado na verificação
+              contra robôs.
+            </p>
+          </noscript>
+        </div>
+      )
+    }
+
     <p class="error" role="alert" data-error>{error}</p>
 
     <div class="actions">
@@ -272,6 +288,40 @@ const error = Astro.url.searchParams.get('erro') ?? ''
 
 <script>
   import { onPageLoad } from '../lib/page-lifecycle'
+
+  interface Turnstile {
+    render(
+      container: HTMLElement,
+      options: Record<string, unknown>
+    ): string | undefined
+    reset(widgetId: string): void
+    remove(widgetId: string): void
+  }
+
+  const TURNSTILE_SCRIPT =
+    'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+  let turnstileLoading: Promise<Turnstile> | undefined
+
+  /** Loads Cloudflare's script once, on the pages that have a form. */
+  function loadTurnstile(): Promise<Turnstile> {
+    turnstileLoading ??= new Promise((resolve, reject) => {
+      const script = document.createElement('script')
+      script.src = TURNSTILE_SCRIPT
+      script.async = true
+      script.onload = () => {
+        const api = (window as Window & { turnstile?: Turnstile }).turnstile
+        if (api) resolve(api)
+        else reject(new Error('Turnstile indisponível'))
+      }
+      script.onerror = () => {
+        turnstileLoading = undefined
+        script.remove()
+        reject(new Error('Turnstile indisponível'))
+      }
+      document.head.append(script)
+    })
+    return turnstileLoading
+  }
 
   /** Longest side sent: the panel keeps photos at this size anyway. */
   const MAX_SIDE = 1600
@@ -320,6 +370,32 @@ const error = Astro.url.searchParams.get('erro') ?? ''
         const { signal } = controller
         const urls: string[] = []
         const idleLabel = submitLabel.textContent ?? ''
+
+        // The anti-robot check: its token goes with the form. Each token
+        // works once, so a failed send asks for a new one.
+        const turnstileBox = form.querySelector<HTMLElement>('[data-turnstile]')
+        let turnstile: Turnstile | undefined
+        let widgetId: string | undefined
+        if (turnstileBox) {
+          loadTurnstile()
+            .then((api) => {
+              if (signal.aborted) return
+              turnstile = api
+              widgetId = api.render(turnstileBox, {
+                sitekey: turnstileBox.dataset.turnstile,
+                language: 'pt-br',
+                theme: 'light',
+                size: 'flexible',
+              })
+            })
+            .catch(() => {
+              error.textContent =
+                'A verificação contra robôs não carregou. Confira a internet e recarregue a página.'
+            })
+        }
+        const resetTurnstile = () => {
+          if (turnstile && widgetId) turnstile.reset(widgetId)
+        }
 
         // Each picker shows the chosen photo in its own frame.
         pickers.forEach((input) => {
@@ -376,6 +452,7 @@ const error = Astro.url.searchParams.get('erro') ?? ''
                 error.textContent =
                   result?.message ??
                   'Não conseguimos enviar agora. Tente de novo em alguns minutos.'
+                resetTurnstile()
                 return
               }
 
@@ -385,6 +462,7 @@ const error = Astro.url.searchParams.get('erro') ?? ''
             } catch {
               error.textContent =
                 'Sem conexão. Confira a internet e tente de novo.'
+              resetTurnstile()
             } finally {
               submit.disabled = false
               submitLabel.textContent = idleLabel
@@ -394,6 +472,7 @@ const error = Astro.url.searchParams.get('erro') ?? ''
         )
 
         cleanups.push(() => {
+          if (turnstile && widgetId) turnstile.remove(widgetId)
           controller.abort()
           urls.forEach((url) => URL.revokeObjectURL(url))
         })
@@ -435,6 +514,10 @@ const error = Astro.url.searchParams.get('erro') ?? ''
     color: var(--color-muted);
     font-size: 14px;
     font-weight: 400;
+  }
+
+  .turnstile {
+    min-height: 65px;
   }
 
   .hint {

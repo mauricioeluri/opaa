@@ -1,5 +1,6 @@
 import type { APIContext, APIRoute } from 'astro'
 import { sendMessage, type VisitorInfo } from '../lib/api'
+import { TURNSTILE_FIELD, verifyTurnstile } from '../lib/turnstile'
 
 /** The fields each form may send; anything else is dropped. */
 const FIELDS = {
@@ -66,6 +67,16 @@ export const POST: APIRoute = async (context) => {
   // Hidden from people: only bots fill it in. Pretend it worked.
   if (String(form.get('site') ?? '').trim()) return answer({ ok: true })
 
+  const visitor = visitorInfo(context)
+  // Cloudflare Turnstile: the widget of the form proves a person sent it.
+  if (!(await verifyTurnstile(form.get(TURNSTILE_FIELD), visitor.ip))) {
+    return answer({
+      ok: false,
+      message:
+        'Não conseguimos confirmar que o envio foi feito por uma pessoa. Aguarde a verificação abaixo do formulário e tente de novo.',
+    })
+  }
+
   const body = new FormData()
   body.set('kind', kind)
   for (const field of FIELDS[kind]) {
@@ -83,7 +94,7 @@ export const POST: APIRoute = async (context) => {
     if (photo instanceof File && photo.size > 0) body.set(field, photo)
   }
 
-  return answer(await sendMessage(body, visitorInfo(context)))
+  return answer(await sendMessage(body, visitor))
 }
 
 /** Where Cloudflare says the connection comes from (absent in development). */

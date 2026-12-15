@@ -41,6 +41,19 @@ export default defineConfig({
         access: 'secret',
         optional: true,
       }),
+      // Cloudflare Turnstile on the public forms. The site key is public (it
+      // goes in the page), read at runtime like the API address; the secret
+      // key is a Worker secret. Without them the forms work without it.
+      TURNSTILE_SITE_KEY: envField.string({
+        context: 'server',
+        access: 'secret',
+        optional: true,
+      }),
+      TURNSTILE_SECRET_KEY: envField.string({
+        context: 'server',
+        access: 'secret',
+        optional: true,
+      }),
     },
   },
 })
