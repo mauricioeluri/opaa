@@ -31,6 +31,12 @@ interface Publication {
 
 export interface Animal extends Publication {
   public_id: string
+  /**
+   * Last change of the registration (photos, description...). Animals are
+   * ordered by it, not by `published_at`: an updated animal comes back to the
+   * top. Missing in older API versions.
+   */
+  updated_at?: string
   name: string | null
   ageGroup: AnimalAgeGroup
   age: string | null
@@ -195,6 +201,12 @@ function comparePublications(a: Publication, b: Publication) {
 const sorted = <T extends Publication>(items: T[]) =>
   [...items].sort(comparePublications)
 
+/** Pinned first, then the most recently updated registration. */
+const byLastUpdate = (a: Animal, b: Animal) =>
+  Number(b.isPinned) - Number(a.isPinned) ||
+  Date.parse(b.updated_at ?? b.published_at) -
+    Date.parse(a.updated_at ?? a.published_at)
+
 function describeStatus(path: string, status: number) {
   if (status === 401) {
     return `A chave de API da Todapata é inválida ou foi revogada (TODAPATA_API_KEY). Falha em ${path}.`
@@ -306,7 +318,7 @@ export function createContentSource(): ContentSource {
   }
 
   const getAllAnimals = async () =>
-    sorted((await list<ApiAnimal>('animals')).map(toAnimal))
+    (await list<ApiAnimal>('animals')).map(toAnimal).sort(byLastUpdate)
 
   return {
     getAllAnimals,
