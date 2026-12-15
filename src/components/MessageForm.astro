@@ -266,15 +266,6 @@ const error = Astro.url.searchParams.get('erro') ?? ''
           {isStory ? 'Enviar história' : isAdoption ? 'Quero adotar' : 'Enviar mensagem'}
         </span>
       </button>
-      {
-        kind === 'site' && (
-          <p class="privacy">
-            Seus dados e os da conexão (como IP, navegador e cidade aproximada)
-            ficam guardados só para a OPAA ler e responder esta mensagem e
-            evitar abusos.
-          </p>
-        )
-      }
     </div>
   </form>
 </div>
@@ -440,8 +431,7 @@ const error = Astro.url.searchParams.get('erro') ?? ''
   }
 
   .optional,
-  .hint,
-  .privacy {
+  .hint {
     color: var(--color-muted);
     font-size: 14px;
     font-weight: 400;
@@ -620,10 +610,6 @@ const error = Astro.url.searchParams.get('erro') ?? ''
   .actions .button:disabled {
     opacity: 0.7;
     cursor: progress;
-  }
-
-  .privacy {
-    margin: 0;
   }
 
   .sent {
