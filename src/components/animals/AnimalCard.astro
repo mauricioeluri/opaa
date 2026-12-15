@@ -3,6 +3,7 @@ import { Cat, Dog, PawPrint } from '@lucide/astro'
 import type { Animal } from '../../lib/api'
 import { getAnimalLabel } from '../../lib/animal-label'
 import PhotoSlider from '../PhotoSlider.astro'
+import AnimalTitle from './AnimalTitle.astro'
 
 interface Props {
   animal: Animal
@@ -48,7 +49,7 @@ const AnimalIcon =
   <div class="animal-content">
     <Heading>
       <a class="animal-link" href={`/animais/${animal.public_id}/`}>
-        {label}
+        <AnimalTitle animal={animal} />
       </a>
     </Heading>
     <p class="description">{animal.description}</p>

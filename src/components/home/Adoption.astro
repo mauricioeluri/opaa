@@ -1,8 +1,9 @@
 ---
 import { PawPrint } from '@lucide/astro'
 import type { Animal } from '../../lib/api'
-import { formatAnimalAge, getAnimalLabel } from '../../lib/animal-label'
+import { getAnimalLabel } from '../../lib/animal-label'
 import ContentImage from '../ContentImage.astro'
+import AnimalTitle from '../animals/AnimalTitle.astro'
 
 interface Props {
   animals: Animal[]
@@ -13,15 +14,8 @@ interface Props {
 const { animals, total = animals.length } = Astro.props
 const more = Math.max(0, total - animals.length)
 
-/** Name in the caption; unnamed animals get their sex ("Macho"). */
-function captionOf(animal: Animal) {
-  return animal.name?.trim() || (animal.isMale ? 'Macho' : 'Fêmea')
-}
-
 function tagsOf(animal: Animal) {
   return [
-    animal.name?.trim() ? (animal.isMale ? 'Macho' : 'Fêmea') : null,
-    formatAnimalAge(animal),
     animal.neutered ? 'Castrado' : null,
     animal.hasDisability ? 'Especial' : null,
   ].filter((tag): tag is string => Boolean(tag))
@@ -58,7 +52,7 @@ function tagsOf(animal: Animal) {
                 />
               </span>
               <span class="caption">
-                <span class="name">{captionOf(animal)}</span>
+                <span class="name"><AnimalTitle animal={animal} /></span>
                 <span class="tags">
                   {tagsOf(animal).map((tag) => (
                     <span>{tag}</span>

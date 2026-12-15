@@ -18,13 +18,21 @@ export function formatAnimalAge(
   return animal.age ? `${animal.isAgeApproximate ? '~' : ''}${animal.age}` : null
 }
 
-/** "Nome · Fêmea · 3 anos" (without the name when it has none). */
-export function getAnimalLabel(
-  animal: Pick<Animal, 'name' | 'isMale' | 'age' | 'isAgeApproximate'>
-) {
-  const sex = animal.isMale ? 'Macho' : 'Fêmea'
+type Labeled = Pick<Animal, 'name' | 'isMale' | 'age' | 'isAgeApproximate'>
 
-  return [animal.name?.trim(), sex, formatAnimalAge(animal)]
+/**
+ * Visible title: "Nome · 3 anos" (only the age when it has no name). The sex
+ * comes after it as an icon (`AnimalTitle.astro`).
+ */
+export function getAnimalTitle(animal: Labeled) {
+  return [animal.name?.trim(), formatAnimalAge(animal)]
+    .filter(Boolean)
+    .join(' · ')
+}
+
+/** The title in words, for alt texts and labels: "Nome · 3 anos · Fêmea". */
+export function getAnimalLabel(animal: Labeled) {
+  return [getAnimalTitle(animal), animal.isMale ? 'Macho' : 'Fêmea']
     .filter(Boolean)
     .join(' · ')
 }

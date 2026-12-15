@@ -1,0 +1,46 @@
+---
+import { Mars, Venus } from '@lucide/astro'
+import type { Animal } from '../../lib/api'
+import { getAnimalTitle } from '../../lib/animal-label'
+
+interface Props {
+  animal: Pick<Animal, 'name' | 'isMale' | 'age' | 'isAgeApproximate'>
+}
+
+/**
+ * "Nome · 3 anos ♂": name, age and the sex as an icon. Screen readers hear
+ * the sex as a word ("Macho"), never the symbol.
+ */
+const { animal } = Astro.props
+const SexIcon = animal.isMale ? Mars : Venus
+---
+
+{getAnimalTitle(animal)}<span class="sex"
+  ><SexIcon
+    class="sex-icon"
+    size="0.9em"
+    stroke-width={2.5}
+    aria-hidden="true"
+  /><span class="sex-text">{animal.isMale ? ', macho' : ', fêmea'}</span></span
+>
+
+<style>
+  .sex {
+    display: inline-block;
+    margin-left: 0.3em;
+    white-space: nowrap;
+  }
+
+  .sex :global(.sex-icon) {
+    vertical-align: -0.08em;
+  }
+
+  .sex-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>
