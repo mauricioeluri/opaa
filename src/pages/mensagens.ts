@@ -21,13 +21,13 @@ const isKind = (value: unknown): value is Kind =>
 
 /**
  * Where each form lives (the page the visitor returns to without JavaScript).
- * An adoption returns to its animal's page (the modal opens there).
+ * An adoption returns to its page, with the animal in the address.
  */
 function pageOf(kind: Kind, form: FormData): string {
   if (kind === 'story') return '/historias-felizes/enviar/'
   if (kind === 'site') return '/sobre-o-site/'
   const id = String(form.get('animalId') ?? '')
-  return /^[A-Za-z0-9_-]{1,32}$/.test(id) ? `/animais/${id}/` : '/animais/'
+  return /^[A-Za-z0-9_-]{1,32}$/.test(id) ? `/adotar/?animal=${id}` : '/animais/'
 }
 
 /**
@@ -59,7 +59,8 @@ export const POST: APIRoute = async (context) => {
     const params = new URLSearchParams(
       result.ok ? { enviado: '1' } : { erro: result.message }
     )
-    return redirect(`${pageOf(kind, form)}?${params}`, 303)
+    const page = pageOf(kind, form)
+    return redirect(`${page}${page.includes('?') ? '&' : '?'}${params}`, 303)
   }
 
   // Hidden from people: only bots fill it in. Pretend it worked.

@@ -34,15 +34,11 @@ const { kind, animal } = Astro.props
 const isStory = kind === 'story'
 const isAdoption = kind === 'adoption'
 // Without JavaScript the endpoint sends the visitor back here with the result.
-// Every animal's modal is on the page: only the one of the address answers.
-const isThisPage =
-  !isAdoption ||
-  Astro.url.pathname.replace(/\/?$/, '/') === `/animais/${animal?.id}/`
-const sent = isThisPage && Astro.url.searchParams.get('enviado') === '1'
-const error = (isThisPage && Astro.url.searchParams.get('erro')) || ''
+const sent = Astro.url.searchParams.get('enviado') === '1'
+const error = Astro.url.searchParams.get('erro') ?? ''
 ---
 
-<div class:list={['message-form', { compact: isAdoption }]} data-message-form>
+<div class="message-form" data-message-form>
   <div class="sent" role="status" tabindex="-1" hidden={!sent}>
     <CircleCheck size={40} stroke-width={1.75} aria-hidden="true" />
     <h2>
@@ -58,7 +54,9 @@ const error = (isThisPage && Astro.url.searchParams.get('erro')) || ''
       }
     </p>
     {
-      !isAdoption && (
+      isAdoption ? (
+        <a class="again" href="/animais/">Ver os outros animais</a>
+      ) : (
         <a class="again" href={Astro.url.pathname}>
           {isStory ? 'Enviar outra história' : 'Enviar outra mensagem'}
         </a>
@@ -649,22 +647,6 @@ const error = (isThisPage && Astro.url.searchParams.get('erro')) || ''
     color: var(--color-primary);
     font-weight: 700;
     text-underline-offset: 4px;
-  }
-
-  /* Adoption: inside the animal's modal, beside the photos. */
-  .compact form:not([hidden]),
-  .compact .sent:not([hidden]) {
-    gap: 16px;
-    padding: 20px;
-  }
-
-  .compact .row {
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
-
-  .compact .sent h2 {
-    font-size: 22px;
   }
 
   @media (max-width: 35rem) {

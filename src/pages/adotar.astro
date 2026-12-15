@@ -1,0 +1,151 @@
+---
+import { House } from '@lucide/astro'
+import MessageForm from '../components/MessageForm.astro'
+import PageHeader from '../components/PageHeader.astro'
+import AnimalTitle from '../components/animals/AnimalTitle.astro'
+import { site } from '../config/site'
+import SiteLayout from '../layouts/SiteLayout.astro'
+import { getAnimalLabel } from '../lib/animal-label'
+
+/**
+ * The first step of an adoption: the person leaves a name and a contact and
+ * the NGO calls back. The animal comes in the address (`?animal=public_id`)
+ * and goes with the request to the NGO's inbox in Todapata.
+ */
+const publicId = Astro.url.searchParams.get('animal')?.trim() ?? ''
+const animal = /^[A-Za-z0-9_-]{1,32}$/.test(publicId)
+  ? await Astro.locals.content.getAvailableAnimal(publicId)
+  : null
+if (!animal) Astro.response.status = 404
+
+const name = animal?.name?.trim() || null
+const photo = animal?.images[0]
+---
+
+<SiteLayout
+  title={`Quero adotar${name ? ` ${name}` : ''} | ${site.name}`}
+  description="Deixe seu nome e um contato: a equipe da OPAA fala com você para conversar sobre a adoção."
+  noindex
+>
+  <main id="conteudo" tabindex="-1">
+    <PageHeader
+      label="Adoção responsável"
+      title={name ? `Quero adotar ${name}` : 'Quero adotar'}
+      description="Este é o primeiro passo: deixe seu nome e um contato. A equipe da OPAA fala com você para conversar sobre a adoção."
+      icon={House}
+    />
+    {
+      animal ? (
+        <div class="adoption">
+          <a class="animal" href={`/animais/${animal.public_id}/`}>
+            {photo && (
+              <img
+                src={photo.src}
+                width={photo.width}
+                height={photo.height}
+                alt={getAnimalLabel(animal)}
+                loading="eager"
+              />
+            )}
+            <span class="animal-title">
+              <AnimalTitle animal={animal} />
+            </span>
+            <span class="see">Ver o animal</span>
+          </a>
+          <MessageForm
+            kind="adoption"
+            animal={{ id: animal.public_id, name }}
+          />
+        </div>
+      ) : (
+        <div class="missing">
+          <p>
+            Este animal não foi encontrado ou não está mais disponível para
+            adoção.
+          </p>
+          <a class="button" href="/animais/">
+            Ver os animais disponíveis
+          </a>
+        </div>
+      )
+    }
+  </main>
+</SiteLayout>
+
+<style>
+  main {
+    max-width: min(1040px, var(--column-width, 1040px));
+    margin-inline: auto;
+    padding: 80px 24px 64px;
+  }
+
+  .adoption {
+    display: grid;
+    grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+  }
+
+  .animal {
+    display: grid;
+    gap: 8px;
+    padding: 12px 12px 16px;
+    border: 1px solid var(--color-border);
+    border-radius: 20px;
+    background: var(--color-surface);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .animal img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: 12px;
+  }
+
+  .animal-title {
+    color: var(--color-primary);
+    font-size: 20px;
+    font-weight: 800;
+  }
+
+  .see {
+    color: var(--color-primary);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .missing {
+    display: grid;
+    justify-items: start;
+    gap: 16px;
+  }
+
+  .missing p {
+    margin: 0;
+  }
+
+  @media (max-width: 47.999rem) {
+    main {
+      padding: 32px 16px 48px;
+    }
+
+    .adoption {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    .animal {
+      grid-template-columns: 96px 1fr;
+      align-items: center;
+      column-gap: 16px;
+    }
+
+    .animal img {
+      grid-row: span 2;
+    }
+  }
+</style>
