@@ -4,7 +4,7 @@ import BrandIcon from '../BrandIcon.astro'
 import PhotoSlider from '../PhotoSlider.astro'
 import { site } from '../../config/site'
 import type { Animal } from '../../lib/api'
-import { animalAgeGroups, getAnimalLabel } from '../../lib/animal-label'
+import { getAnimalLabel } from '../../lib/animal-label'
 import { formatDate } from '../../lib/format-date'
 import { getWhatsAppUrl } from '../../lib/whatsapp'
 import '../../styles/list-modal.css'
@@ -21,7 +21,6 @@ const { animal, index, total, previous, next } = Astro.props
 const label = getAnimalLabel(animal)
 const title = animal.name?.trim() || 'Ainda sem nome'
 const sex = animal.isMale ? 'Macho' : 'Fêmea'
-const ageGroup = animalAgeGroups[animal.ageGroup]
 const animalUrl = new URL(
   `/animais/${animal.public_id}/`,
   Astro.site ?? Astro.url
@@ -29,7 +28,6 @@ const animalUrl = new URL(
 const contactMessage = `Oi, pessoal! Me interessei por este animal. Podemos conversar sobre a adoção?\n\n${animalUrl.href}`
 const details = [
   { label: 'Sexo', value: sex },
-  { label: 'Faixa etária', value: ageGroup },
   {
     label: 'Idade',
     value: animal.age

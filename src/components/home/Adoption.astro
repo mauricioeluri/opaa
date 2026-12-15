@@ -1,7 +1,7 @@
 ---
 import { PawPrint } from '@lucide/astro'
 import type { Animal } from '../../lib/api'
-import { animalAgeGroups, getAnimalLabel } from '../../lib/animal-label'
+import { formatAnimalAge, getAnimalLabel } from '../../lib/animal-label'
 import ContentImage from '../ContentImage.astro'
 
 interface Props {
@@ -13,18 +13,15 @@ interface Props {
 const { animals, total = animals.length } = Astro.props
 const more = Math.max(0, total - animals.length)
 
-/** Name in the caption; unnamed animals get "Macho, adulto". */
+/** Name in the caption; unnamed animals get their sex ("Macho"). */
 function captionOf(animal: Animal) {
-  const name = animal.name?.trim()
-  if (name) return name
-  const sex = animal.isMale ? 'Macho' : 'Fêmea'
-  return `${sex}, ${animalAgeGroups[animal.ageGroup].toLowerCase()}`
+  return animal.name?.trim() || (animal.isMale ? 'Macho' : 'Fêmea')
 }
 
 function tagsOf(animal: Animal) {
   return [
     animal.name?.trim() ? (animal.isMale ? 'Macho' : 'Fêmea') : null,
-    animal.age ? `${animal.isAgeApproximate ? '~' : ''}${animal.age}` : null,
+    formatAnimalAge(animal),
     animal.neutered ? 'Castrado' : null,
     animal.hasDisability ? 'Especial' : null,
   ].filter((tag): tag is string => Boolean(tag))
@@ -59,9 +56,6 @@ function tagsOf(animal: Animal) {
                   decoding="async"
                   sizes="(max-width: 40rem) 72vw, 260px"
                 />
-                {animal.ageGroup === 'puppy' && (
-                  <span class="sticker" aria-hidden="true">Filhote!</span>
-                )}
               </span>
               <span class="caption">
                 <span class="name">{captionOf(animal)}</span>
@@ -249,22 +243,6 @@ function tagsOf(animal: Animal) {
     transform: scale(1.06);
   }
 
-  .sticker {
-    position: absolute;
-    right: 8px;
-    bottom: 8px;
-    display: grid;
-    place-items: center;
-    width: 64px;
-    height: 64px;
-    border-radius: 50%;
-    background: #f6b93b;
-    color: #4a2c00;
-    font-family: 'Lilita One', sans-serif;
-    font-size: 15px;
-    box-shadow: 0 4px 10px rgb(0 0 0 / 0.2);
-    transform: rotate(-12deg);
-  }
 
   .caption {
     display: flex;

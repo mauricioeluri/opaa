@@ -101,7 +101,7 @@ A mensagem inclui o link do animal.
 
 Manter os mesmos campos nos registros: os tipos estão declarados em `src/lib/api.ts`.
 O site não escolhe foto padrão nem presume castração desconhecida.
-Os cards combinam nome, sexo e faixa etária; nos detalhes, o título usa só o nome
+Os cards combinam nome, sexo e idade; nos detalhes, o título usa só o nome
 ou “Ainda sem nome”.
 
 ### Histórias felizes

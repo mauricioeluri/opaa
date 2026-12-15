@@ -7,7 +7,7 @@ import AnimalModal from './AnimalModal.astro'
 import { site } from '../../config/site'
 import SiteLayout from '../../layouts/SiteLayout.astro'
 import type { Animal } from '../../lib/api'
-import { animalAgeGroups } from '../../lib/animal-label'
+import { animalAgeRanges } from '../../lib/animal-label'
 
 interface Props {
   animals: Animal[]
@@ -57,10 +57,10 @@ const hasSpecialNeeds = animals.some((animal) => animal.hasDisability)
           </select>
         </label>
         <label>
-          Faixa etária
+          Idade
           <select name="ageGroup">
             <option value="">Todas</option>
-            {Object.entries(animalAgeGroups).map(([value, label]) => (
+            {Object.entries(animalAgeRanges).map(([value, label]) => (
               <option value={value}>{label}</option>
             ))}
           </select>
