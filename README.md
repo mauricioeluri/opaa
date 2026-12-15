@@ -83,7 +83,7 @@ conversão usa meia-noite local. A interface exibe apenas a data.
 
 A home mostra até dois disponíveis ou oculta a seção quando não houver nenhum.
 `/animais/` lista todos, com filtros locais.
-Os cards mostram até duas fotos e três linhas de descrição; levam a
+Os cards mostram até duas fotos e quatro linhas de descrição; levam a
 `/animais/public_id/`, que abre um modal com todas as fotos, texto completo e WhatsApp.
 A mensagem inclui o link do animal.
 
