@@ -267,11 +267,11 @@ const error = Astro.url.searchParams.get('erro') ?? ''
         </span>
       </button>
       {
-        !isStory && (
+        kind === 'site' && (
           <p class="privacy">
-            {isAdoption
-              ? 'Seus dados e os da conexão (como IP, navegador e cidade aproximada) ficam guardados só para a OPAA falar com você sobre a adoção e evitar abusos.'
-              : 'Seus dados e os da conexão (como IP, navegador e cidade aproximada) ficam guardados só para a OPAA ler e responder esta mensagem e evitar abusos.'}
+            Seus dados e os da conexão (como IP, navegador e cidade aproximada)
+            ficam guardados só para a OPAA ler e responder esta mensagem e
+            evitar abusos.
           </p>
         )
       }
@@ -538,7 +538,9 @@ const error = Astro.url.searchParams.get('erro') ?? ''
     border-style: solid;
   }
 
-  .photo-picker img {
+  /* Only once a photo is chosen: an empty <img> shows as broken in some
+     browsers, so this rule must not undo its "hidden". */
+  .photo-picker img:not([hidden]) {
     display: block;
     width: 100%;
     height: 100%;
