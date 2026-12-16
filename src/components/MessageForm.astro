@@ -240,32 +240,83 @@ const error = Astro.url.searchParams.get('erro') ?? ''
             </div>
           </fieldset>
           <label>
-            <span class="label">
-              Nome do animal <span class="optional">(opcional)</span>
+            <span class="label">Onde ele vive</span>
+            <span class="hint" id="community-location-hint">
+              Um lugar onde dê para encontrá-lo: um bairro, uma praça, uma
+              rua, uma universidade.
             </span>
-            <input name="animalName" maxlength="60" autocomplete="off" />
+            <input
+              name="animalLocation"
+              required
+              maxlength="120"
+              autocomplete="off"
+              placeholder="Ex.: Universidade Unipampa, campus Alegrete"
+              aria-describedby="community-location-hint"
+            />
           </label>
+          <div class="row">
+            <label>
+              <span class="label">
+                Nome do animal <span class="optional">(opcional)</span>
+              </span>
+              <input name="animalName" maxlength="60" autocomplete="off" />
+            </label>
+            <label>
+              <span class="label">
+                Idade aproximada <span class="optional">(opcional)</span>
+              </span>
+              <input
+                name="animalAge"
+                maxlength="40"
+                autocomplete="off"
+                placeholder="Ex.: uns 2 anos, filhote"
+              />
+            </label>
+          </div>
+          <div class="row">
+            <label>
+              <span class="label">É castrado?</span>
+              <select name="animalNeutered">
+                <option value="">Não sei</option>
+                <option value="true">Sim</option>
+                <option value="false">Não</option>
+              </select>
+            </label>
+            <label>
+              <span class="label">
+                Deficiência ou problema de saúde? <span class="optional">(opcional)</span>
+              </span>
+              <input
+                name="animalDisability"
+                maxlength="200"
+                autocomplete="off"
+                placeholder="Ex.: cego de um olho, três patas, sarna"
+              />
+            </label>
+          </div>
           <label>
-            <span class="label">Conte a história dele</span>
+            <span class="label">
+              Conte a história dele <span class="optional">(opcional)</span>
+            </span>
             <span class="hint" id="community-body-hint">
               Este texto pode virar a descrição dele no site. Conte como vocês
-              se conheceram, o jeito dele, do que ele gosta, a idade
-              aproximada, se é macho ou fêmea, se é castrado e em que bairro
-              está.
+              se conheceram, o jeito dele, do que ele gosta, se é macho ou
+              fêmea, com quem se dá bem.
             </span>
             <textarea
               name="body"
-              required
               maxlength="2000"
               rows="6"
-              placeholder="Ex.: A Pretinha apareceu na praça do Centro há uns meses e logo conquistou a vizinhança. Tem uns 2 anos, é muito dócil, adora carinho e se dá bem com outros cães. Já é castrada."
+              placeholder="Ex.: A Pretinha apareceu no campus há uns meses e logo conquistou todo mundo. É muito dócil, adora carinho e se dá bem com outros cães."
               aria-describedby="community-body-hint"
             />
           </label>
           <div class="row">
             <label>
-              <span class="label">Seu nome</span>
-              <input name="name" required maxlength="80" autocomplete="name" />
+              <span class="label">
+                Seu nome <span class="optional">(opcional)</span>
+              </span>
+              <input name="name" maxlength="80" autocomplete="name" />
             </label>
             <label>
               <span class="label">Contato</span>
@@ -641,6 +692,7 @@ const error = Astro.url.searchParams.get('erro') ?? ''
   }
 
   input:not([type='checkbox'], [type='file']),
+  select,
   textarea {
     box-sizing: border-box;
     width: 100%;
@@ -659,6 +711,7 @@ const error = Astro.url.searchParams.get('erro') ?? ''
   }
 
   input:focus-visible,
+  select:focus-visible,
   textarea:focus-visible,
   .photo-picker:focus-within {
     outline: 3px solid var(--color-primary);

@@ -13,7 +13,17 @@ const FIELDS = {
   ],
   site: ['name', 'contact', 'body'],
   adoption: ['name', 'contact', 'animalId'],
-  community: ['name', 'contact', 'animalName', 'body', 'acceptsTerms'],
+  community: [
+    'name',
+    'contact',
+    'animalName',
+    'animalLocation',
+    'animalAge',
+    'animalNeutered',
+    'animalDisability',
+    'body',
+    'acceptsTerms',
+  ],
 } as const
 
 type Kind = keyof typeof FIELDS
