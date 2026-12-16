@@ -59,7 +59,7 @@ const AnimalIcon =
 </article>
 
 <script>
-  import { isPlainClick } from '../../lib/dom-events'
+  import { isCardBackgroundClick, isPlainClick } from '../../lib/dom-events'
   import { onPageLoad } from '../../lib/page-lifecycle'
   import { openRouteModal } from '../../lib/route-modal'
 
@@ -68,13 +68,7 @@ const AnimalIcon =
       .querySelectorAll<HTMLAnchorElement>('.animal-link')
       .forEach((link) => {
         link.closest('.animal')?.addEventListener('click', (event) => {
-          if (
-            event.defaultPrevented ||
-            !(event.target instanceof Element) ||
-            event.target.closest('a, button')
-          )
-            return
-          link.click()
+          if (isCardBackgroundClick(event)) link.click()
         })
         link.addEventListener('click', (event) => {
           if (!isPlainClick(event)) return

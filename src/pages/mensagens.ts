@@ -1,5 +1,10 @@
 import type { APIContext, APIRoute } from 'astro'
-import { sendMessage, type VisitorInfo } from '../lib/api'
+import {
+  isPublicId,
+  sendMessage,
+  type SendMessageResult,
+  type VisitorInfo,
+} from '../lib/api'
 import { TURNSTILE_FIELD, verifyTurnstile } from '../lib/turnstile'
 
 /** The fields each form may send; anything else is dropped. */
@@ -40,7 +45,7 @@ function pageOf(kind: Kind, form: FormData): string {
   if (kind === 'site') return '/sobre-o-site/'
   if (kind === 'community') return '/animais/divulgar/'
   const id = String(form.get('animalId') ?? '')
-  return /^[A-Za-z0-9_-]{1,32}$/.test(id) ? `/adotar/?animal=${id}` : '/animais/'
+  return isPublicId(id) ? `/adotar/?animal=${id}` : '/animais/'
 }
 
 /**
@@ -65,7 +70,7 @@ export const POST: APIRoute = async (context) => {
   const kind = form.get('kind')
   if (!isKind(kind)) return new Response(null, { status: 400 })
 
-  const answer = (result: { ok: true } | { ok: false; message: string }) => {
+  const answer = (result: SendMessageResult) => {
     if (wantsJson) {
       return Response.json(result, { status: result.ok ? 200 : 400 })
     }

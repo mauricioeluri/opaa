@@ -106,6 +106,9 @@ export interface Product {
 }
 
 /** Maximum items shown on the home page for each kind of content. */
+/** Whether a value from the address looks like a public id (`?animal=`). */
+export const isPublicId = (value: string) => /^[A-Za-z0-9_-]{1,32}$/.test(value)
+
 export const homeLimits = { animals: 4, posts: 4, notices: 5, stories: 6 }
 
 /**

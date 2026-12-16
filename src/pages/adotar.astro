@@ -6,6 +6,7 @@ import AnimalTitle from '../components/animals/AnimalTitle.astro'
 import { site } from '../config/site'
 import SiteLayout from '../layouts/SiteLayout.astro'
 import { getAnimalLabel } from '../lib/animal-label'
+import { isPublicId } from '../lib/api'
 
 /**
  * The first step of an adoption: the person leaves a name and a contact and
@@ -13,7 +14,7 @@ import { getAnimalLabel } from '../lib/animal-label'
  * and goes with the request to the NGO's inbox in Todapata.
  */
 const publicId = Astro.url.searchParams.get('animal')?.trim() ?? ''
-const animal = /^[A-Za-z0-9_-]{1,32}$/.test(publicId)
+const animal = isPublicId(publicId)
   ? await Astro.locals.content.getAvailableAnimal(publicId)
   : null
 if (!animal) Astro.response.status = 404

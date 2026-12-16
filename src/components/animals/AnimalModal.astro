@@ -2,7 +2,11 @@
 import { ChevronDown, ChevronLeft, ChevronRight, House, X } from '@lucide/astro'
 import PhotoSlider from '../PhotoSlider.astro'
 import type { Animal } from '../../lib/api'
-import { getAnimalLabel } from '../../lib/animal-label'
+import {
+  getAnimalLabel,
+  getAnimalName,
+  getAnimalSex,
+} from '../../lib/animal-label'
 import { formatDate } from '../../lib/format-date'
 import '../../styles/list-modal.css'
 
@@ -16,8 +20,8 @@ interface Props {
 
 const { animal, index, total, previous, next } = Astro.props
 const label = getAnimalLabel(animal)
-const title = animal.name?.trim() || 'Ainda sem nome'
-const sex = animal.isMale ? 'Macho' : 'Fêmea'
+const title = getAnimalName(animal)
+const sex = getAnimalSex(animal)
 const details = [
   { label: 'Sexo', value: sex },
   {

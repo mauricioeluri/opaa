@@ -20,6 +20,15 @@ export function formatAnimalAge(
 
 type Labeled = Pick<Animal, 'name' | 'isMale' | 'age' | 'isAgeApproximate'>
 
+/** The name, or "Ainda sem nome" (title of the modal and of its page). */
+export function getAnimalName(animal: Pick<Animal, 'name'>) {
+  return animal.name?.trim() || 'Ainda sem nome'
+}
+
+export function getAnimalSex(animal: Pick<Animal, 'isMale'>) {
+  return animal.isMale ? 'Macho' : 'Fêmea'
+}
+
 /**
  * Visible title: "Nome · 3 anos", or "Nome ~3 anos" when the age is an
  * estimate (the "~" already separates them, and the card saves two
@@ -37,7 +46,7 @@ export function getAnimalTitle(animal: Labeled) {
 
 /** The title in words, for alt texts and labels: "Nome · 3 anos · Fêmea". */
 export function getAnimalLabel(animal: Labeled) {
-  return [getAnimalTitle(animal), animal.isMale ? 'Macho' : 'Fêmea']
+  return [getAnimalTitle(animal), getAnimalSex(animal)]
     .filter(Boolean)
     .join(' · ')
 }

@@ -4,3 +4,7 @@ export const postCategories: Record<string, string> = {
   transparency: 'Resultados e transparência',
   care: 'Saúde e cuidados',
 }
+
+/** The name of a post category ("Publicações" for one the site does not know). */
+export const getPostCategoryLabel = (category: string) =>
+  postCategories[category] ?? 'Publicações'

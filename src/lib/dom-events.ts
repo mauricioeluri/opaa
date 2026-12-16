@@ -21,3 +21,15 @@ export function isBackdropClick(dialog: HTMLDialogElement, event: MouseEvent) {
       event.clientY > bounds.bottom)
   )
 }
+
+/**
+ * A click on a card outside its links and buttons: the card then acts as its
+ * main link (the whole card is clickable).
+ */
+export function isCardBackgroundClick(event: Event) {
+  return (
+    !event.defaultPrevented &&
+    event.target instanceof Element &&
+    !event.target.closest('a, button')
+  )
+}

@@ -1,7 +1,7 @@
 ---
 import { ArrowUpRight, PawPrint, Shirt, Stethoscope } from '@lucide/astro'
 import type { Post, Story } from '../../lib/api'
-import { postCategories } from '../../lib/post-category'
+import { getPostCategoryLabel } from '../../lib/post-category'
 import { formatDate } from '../../lib/format-date'
 import ContentImage from '../ContentImage.astro'
 
@@ -60,7 +60,7 @@ const { posts, stories } = Astro.props
                   <span class="post-copy">
                     <span class="meta">
                       <span class="category">
-                        {postCategories[post.category] ?? 'Publicações'}
+                        {getPostCategoryLabel(post.category)}
                       </span>
                       <time datetime={post.published_at}>
                         {formatDate(post.published_at)}

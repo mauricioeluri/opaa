@@ -172,7 +172,7 @@ const contactUrl = getWhatsAppUrl(
 <script>
   import type { Product } from '../../lib/api'
   import { formatPrice } from '../../lib/format-price'
-  import { isPlainClick } from '../../lib/dom-events'
+  import { isCardBackgroundClick, isPlainClick } from '../../lib/dom-events'
   import {
     attachScrollCue,
     attachSwipe,
@@ -217,13 +217,7 @@ const contactUrl = getWhatsAppUrl(
       )
       if (!opener) return
       opener.closest('.product-card')?.addEventListener('click', (event) => {
-        if (
-          event.defaultPrevented ||
-          !(event.target instanceof Element) ||
-          event.target.closest('a, button')
-        )
-          return
-        opener.click()
+        if (isCardBackgroundClick(event)) opener.click()
       })
       const availableVariants = product.variants.filter(
         (variant) => variant.stock_quantity !== 0

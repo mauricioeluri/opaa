@@ -4,7 +4,7 @@ import ContentImage from '../../components/ContentImage.astro'
 import { site } from '../../config/site'
 import SiteLayout from '../../layouts/SiteLayout.astro'
 import { formatDate } from '../../lib/format-date'
-import { postCategories } from '../../lib/post-category'
+import { getPostCategoryLabel } from '../../lib/post-category'
 
 const post = await Astro.locals.content.getPost(Astro.params.slug!)
 if (!post) return new Response(null, { status: 404 })
@@ -30,7 +30,7 @@ const description = post.body.replace(/\s+/g, ' ').trim().slice(0, 160)
       <header>
         <div class="metadata">
           <span class="category">
-            {postCategories[post.category] ?? 'Publicações'}
+            {getPostCategoryLabel(post.category)}
           </span>
           <time datetime={post.published_at}>
             {formatDate(post.published_at)}

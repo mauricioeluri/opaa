@@ -6,7 +6,7 @@ import ContentImage from '../components/ContentImage.astro'
 import { site } from '../config/site'
 import SiteLayout from '../layouts/SiteLayout.astro'
 import { formatDate } from '../lib/format-date'
-import { postCategories } from '../lib/post-category'
+import { getPostCategoryLabel } from '../lib/post-category'
 
 const posts = await Astro.locals.content.getPosts()
 const categories = [...new Set(posts.map((post) => post.category))]
@@ -51,7 +51,7 @@ const categories = [...new Set(posts.map((post) => post.category))]
                 <option value="">Todas as categorias</option>
                 {categories.map((category) => (
                   <option value={category}>
-                    {postCategories[category] ?? 'Publicações'}
+                    {getPostCategoryLabel(category)}
                   </option>
                 ))}
               </select>
@@ -95,7 +95,7 @@ const categories = [...new Set(posts.map((post) => post.category))]
                 <div class="post-copy">
                   <div class="metadata">
                     <span class="category">
-                      {postCategories[post.category] ?? 'Publicações'}
+                      {getPostCategoryLabel(post.category)}
                     </span>
                     <time datetime={post.published_at}>
                       {formatDate(post.published_at)}
