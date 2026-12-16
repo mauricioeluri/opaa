@@ -29,6 +29,12 @@ interface Publication {
   published_at: string
 }
 
+export interface AnimalPlace {
+  id: string
+  /** E.g. "Canil Municipal". */
+  name: string
+}
+
 export interface Animal extends Publication {
   public_id: string
   /**
@@ -47,6 +53,11 @@ export interface Animal extends Publication {
   /** `true` means "not adopted yet" (available for adoption), not stock. */
   available: boolean
   hasDisability?: boolean
+  /**
+   * Where the animal is (one of the ONG's places, always spelled the same).
+   * `null` or missing in older records and API versions.
+   */
+  place?: AnimalPlace | null
   /** Never empty: a placeholder stands in when the animal has no photo. */
   images: Photo[]
   type: AnimalType

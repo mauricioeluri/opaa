@@ -16,6 +16,14 @@ interface Props {
 
 const { animals, animal } = Astro.props
 const hasSpecialNeeds = animals.some((animal) => animal.hasDisability)
+// The places of the listed animals, by name (the filter only with two or more).
+const places = [
+  ...new Map(
+    animals.flatMap((animal) =>
+      animal.place ? [[animal.place.id, animal.place.name] as const] : []
+    )
+  ),
+].sort(([, a], [, b]) => a.localeCompare(b, 'pt-BR'))
 ---
 
 <SiteLayout
@@ -65,6 +73,17 @@ const hasSpecialNeeds = animals.some((animal) => animal.hasDisability)
             ))}
           </select>
         </label>
+        {places.length > 1 && (
+          <label>
+            Onde está
+            <select name="place">
+              <option value="">Todos os locais</option>
+              {places.map(([id, name]) => (
+                <option value={id}>{name}</option>
+              ))}
+            </select>
+          </label>
+        )}
         <label>
           Castração
           <select name="neutered">

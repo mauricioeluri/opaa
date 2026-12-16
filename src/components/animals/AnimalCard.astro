@@ -26,6 +26,7 @@ const AnimalIcon =
   data-age-group={animal.ageGroup}
   data-animal-type={animal.type}
   data-has-disability={String(animal.hasDisability === true)}
+  data-place={animal.place?.id ?? ''}
 >
   <AnimalIcon
     class="animal-icon"
