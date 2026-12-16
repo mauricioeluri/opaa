@@ -1,37 +1,17 @@
 ---
 import { Megaphone } from '@lucide/astro'
-import MessageForm from '../../components/MessageForm.astro'
-import PageHeader from '../../components/PageHeader.astro'
-import { site } from '../../config/site'
-import SiteLayout from '../../layouts/SiteLayout.astro'
+import MessageFormPage from '../../layouts/MessageFormPage.astro'
 ---
 
-<SiteLayout
-  title={`Divulgue um animal | ${site.name}`}
+<MessageFormPage
+  title="Divulgue um animal"
   description="Conhece um animal comunitário que precisa de um lar? Envie fotos e conte sobre ele para a OPAA ajudar a divulgar."
-  noindex
->
-  <main id="conteudo" tabindex="-1">
-    <PageHeader
-      label="Adoção responsável"
-      title="Divulgue um animal comunitário"
-      description="Conhece um animal que vive na rua ou que você cuida e que precisa de um lar? Mande fotos e conte sobre ele. A equipe da OPAA vê tudo e ajuda a divulgar."
-      icon={Megaphone}
-    />
-    <MessageForm kind="community" />
-  </main>
-</SiteLayout>
-
-<style>
-  main {
-    max-width: min(1040px, var(--column-width, 1040px));
-    margin-inline: auto;
-    padding: 80px 24px 64px;
-  }
-
-  @media (max-width: 47.999rem) {
-    main {
-      padding: 32px 16px 48px;
-    }
-  }
-</style>
+  header={{
+    label: 'Adoção responsável',
+    title: 'Divulgue um animal comunitário',
+    description:
+      'Conhece um animal que vive na rua ou que você cuida e que precisa de um lar? Mande fotos e conte sobre ele. A equipe da OPAA vê tudo e ajuda a divulgar.',
+    icon: Megaphone,
+  }}
+  kind="community"
+/>

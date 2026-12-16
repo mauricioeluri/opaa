@@ -1,0 +1,43 @@
+---
+import type { ComponentProps } from 'astro/types'
+import MessageForm from '../components/MessageForm.astro'
+import PageHeader from '../components/PageHeader.astro'
+import { site } from '../config/site'
+import SiteLayout from './SiteLayout.astro'
+
+/**
+ * A page with only one of the site's forms (story, community animal, site),
+ * under its header. Kept out of search results.
+ */
+interface Props {
+  /** Page title, before the site name. */
+  title: string
+  /** Meta description. */
+  description: string
+  header: ComponentProps<typeof PageHeader>
+  kind: ComponentProps<typeof MessageForm>['kind']
+}
+
+const { title, description, header, kind } = Astro.props
+---
+
+<SiteLayout title={`${title} | ${site.name}`} description={description} noindex>
+  <main id="conteudo" tabindex="-1">
+    <PageHeader {...header} />
+    <MessageForm kind={kind} />
+  </main>
+</SiteLayout>
+
+<style>
+  main {
+    max-width: min(1040px, var(--column-width, 1040px));
+    margin-inline: auto;
+    padding: 80px 24px 64px;
+  }
+
+  @media (max-width: 47.999rem) {
+    main {
+      padding: 32px 16px 48px;
+    }
+  }
+</style>
