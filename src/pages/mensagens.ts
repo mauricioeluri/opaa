@@ -13,6 +13,7 @@ const FIELDS = {
   ],
   site: ['name', 'contact', 'body'],
   adoption: ['name', 'contact', 'animalId'],
+  community: ['name', 'contact', 'animalName', 'body', 'acceptsTerms'],
 } as const
 
 type Kind = keyof typeof FIELDS
@@ -27,6 +28,7 @@ const isKind = (value: unknown): value is Kind =>
 function pageOf(kind: Kind, form: FormData): string {
   if (kind === 'story') return '/historias-felizes/enviar/'
   if (kind === 'site') return '/sobre-o-site/'
+  if (kind === 'community') return '/animais/divulgar/'
   const id = String(form.get('animalId') ?? '')
   return /^[A-Za-z0-9_-]{1,32}$/.test(id) ? `/adotar/?animal=${id}` : '/animais/'
 }
@@ -86,7 +88,7 @@ export const POST: APIRoute = async (context) => {
   const files =
     kind === 'story'
       ? ['afterPhoto', 'beforePhoto']
-      : kind === 'site'
+      : kind === 'site' || kind === 'community'
         ? ['attachment1', 'attachment2']
         : []
   for (const field of files) {

@@ -1,5 +1,5 @@
 ---
-import { Heart, PawPrint } from '@lucide/astro'
+import { Heart, Megaphone, PawPrint } from '@lucide/astro'
 import PageHeader from '../PageHeader.astro'
 import FilterPanel from '../FilterPanel.astro'
 import AnimalCard from './AnimalCard.astro'
@@ -43,7 +43,12 @@ const places = [
       title="Uma amizade começa por aqui"
       description="Conheça os animais disponíveis para adoção. Seu novo amigo pode estar nesta lista!"
       icon={PawPrint}
-    />
+    >
+      <a slot="actions" class="button" href="/animais/divulgar/">
+        <Megaphone size={18} aria-hidden="true" />
+        Divulgue um animal
+      </a>
+    </PageHeader>
 
     <FilterPanel enabled={animals.length > 0}>
       <form class="filters" aria-label="Filtrar animais para adoção" hidden>

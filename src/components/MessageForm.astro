@@ -25,8 +25,14 @@ const siteImages = [
   { name: 'attachment2', label: 'Imagem 2' },
 ]
 
+// A community animal: up to two photos of it, the first one required.
+const communityPhotos = [
+  { name: 'attachment1', label: 'Foto 1', optional: false },
+  { name: 'attachment2', label: 'Foto 2', optional: true },
+]
+
 interface Props {
-  kind: 'story' | 'site' | 'adoption'
+  kind: 'story' | 'site' | 'adoption' | 'community'
   /** Adoptions: the animal (its public id, and its name when it has one). */
   animal?: { id: string; name: string | null }
 }
@@ -34,6 +40,7 @@ interface Props {
 const { kind, animal } = Astro.props
 const isStory = kind === 'story'
 const isAdoption = kind === 'adoption'
+const isCommunity = kind === 'community'
 // Without JavaScript the endpoint sends the visitor back here with the result.
 const sent = Astro.url.searchParams.get('enviado') === '1'
 const error = Astro.url.searchParams.get('erro') ?? ''
@@ -43,7 +50,15 @@ const error = Astro.url.searchParams.get('erro') ?? ''
   <div class="sent" role="status" tabindex="-1" hidden={!sent}>
     <CircleCheck size={40} stroke-width={1.75} aria-hidden="true" />
     <h2>
-      {isStory ? 'História recebida!' : isAdoption ? 'Pedido enviado!' : 'Mensagem recebida!'}
+      {
+        isStory
+          ? 'História recebida!'
+          : isAdoption
+            ? 'Pedido enviado!'
+            : isCommunity
+              ? 'Animal recebido!'
+              : 'Mensagem recebida!'
+      }
     </h2>
     <p>
       {
@@ -51,7 +66,9 @@ const error = Astro.url.searchParams.get('erro') ?? ''
           ? 'Obrigado por compartilhar. A equipe da OPAA vai ler com carinho e pode publicar a sua história aqui no site, na página de histórias felizes.'
           : isAdoption
             ? `Obrigado pelo interesse em adotar${animal?.name ? ` ${animal.name}` : ''}. A equipe da OPAA vai falar com você para conversar sobre a adoção.`
-            : 'Obrigado por escrever. A equipe da OPAA vai ler a sua mensagem e responder pelo contato que você deixou.'
+            : isCommunity
+              ? 'Obrigado por ajudar. A equipe da OPAA vai ver as fotos e pode divulgar o animal. Se precisar de algo, ela fala com você pelo contato que você deixou.'
+              : 'Obrigado por escrever. A equipe da OPAA vai ler a sua mensagem e responder pelo contato que você deixou.'
       }
     </p>
     {
@@ -59,7 +76,13 @@ const error = Astro.url.searchParams.get('erro') ?? ''
         <a class="again" href="/animais/">Ver os outros animais</a>
       ) : (
         <a class="again" href={Astro.url.pathname}>
-          {isStory ? 'Enviar outra história' : 'Enviar outra mensagem'}
+          {
+            isStory
+              ? 'Enviar outra história'
+              : isCommunity
+                ? 'Divulgar outro animal'
+                : 'Enviar outra mensagem'
+          }
         </a>
       )
     }
@@ -184,6 +207,90 @@ const error = Astro.url.searchParams.get('erro') ?? ''
             </span>
           </label>
         </>
+      ) : isCommunity ? (
+        <>
+          <fieldset class="photos">
+            <legend class="label">Fotos do animal</legend>
+            <p class="hint">
+              Uma ou duas, de preferência com o animal de frente e em boa luz.
+            </p>
+            <div class="row">
+              {communityPhotos.map((photo) => (
+                <div class="field">
+                  <span class="label" id={`${photo.name}-label`}>
+                    {photo.label}{' '}
+                    {photo.optional && <span class="optional">(opcional)</span>}
+                  </span>
+                  <label class="photo-picker">
+                    <img alt="" data-preview hidden />
+                    <span class="picker-label" data-picker-label>
+                      <ImagePlus size={22} aria-hidden="true" />
+                      <span>Escolher foto</span>
+                    </span>
+                    <input
+                      type="file"
+                      name={photo.name}
+                      accept="image/*"
+                      required={!photo.optional}
+                      aria-labelledby={`${photo.name}-label`}
+                    />
+                  </label>
+                </div>
+              ))}
+            </div>
+          </fieldset>
+          <label>
+            <span class="label">
+              Nome do animal <span class="optional">(opcional)</span>
+            </span>
+            <input name="animalName" maxlength="60" autocomplete="off" />
+          </label>
+          <label>
+            <span class="label">Conte a história dele</span>
+            <span class="hint" id="community-body-hint">
+              Este texto pode virar a descrição dele no site. Conte como vocês
+              se conheceram, o jeito dele, do que ele gosta, a idade
+              aproximada, se é macho ou fêmea, se é castrado e em que bairro
+              está.
+            </span>
+            <textarea
+              name="body"
+              required
+              maxlength="2000"
+              rows="6"
+              placeholder="Ex.: A Pretinha apareceu na praça do Centro há uns meses e logo conquistou a vizinhança. Tem uns 2 anos, é muito dócil, adora carinho e se dá bem com outros cães. Já é castrada."
+              aria-describedby="community-body-hint"
+            />
+          </label>
+          <div class="row">
+            <label>
+              <span class="label">Seu nome</span>
+              <input name="name" required maxlength="80" autocomplete="name" />
+            </label>
+            <label>
+              <span class="label">Contato</span>
+              <input
+                name="contact"
+                required
+                maxlength="120"
+                autocomplete="tel"
+                placeholder="WhatsApp ou e-mail"
+                aria-describedby="community-contact-hint"
+              />
+            </label>
+          </div>
+          <p class="hint" id="community-contact-hint">
+            O contato não é publicado: serve para a OPAA falar com você sobre o
+            animal.
+          </p>
+          <label class="consent">
+            <input type="checkbox" name="acceptsTerms" value="true" required />
+            <span>
+              Autorizo a OPAA a publicar estas fotos e a descrição para
+              divulgar o animal.
+            </span>
+          </label>
+        </>
       ) : (
         <>
           <label>
@@ -279,7 +386,15 @@ const error = Astro.url.searchParams.get('erro') ?? ''
       <button type="submit" class="button">
         <Send size={18} aria-hidden="true" />
         <span data-submit-label>
-          {isStory ? 'Enviar história' : isAdoption ? 'Quero adotar' : 'Enviar mensagem'}
+          {
+            isStory
+              ? 'Enviar história'
+              : isAdoption
+                ? 'Quero adotar'
+                : isCommunity
+                  ? 'Enviar animal'
+                  : 'Enviar mensagem'
+          }
         </span>
       </button>
     </div>
